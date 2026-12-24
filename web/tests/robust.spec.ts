@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 import { facts, open, ready } from './helpers'
 
 test('without WebGL the page explains itself and keeps its pictures', async ({ page }) => {
@@ -47,25 +47,37 @@ test('stops drawing when nothing moves and when it is off screen', async ({ page
 })
 
 test('memory stays level through heavy use and is given back at the end', async ({ page }) => {
-  // This counts objects, not speed. Without a graphics card it gets more time and a smaller window; what it may count stays the same.
+  // This counts objects, not speed. Without a graphics card one picture can take seconds, and a real click waits for several of them.
+  // There the buttons are pressed by script, one picture each, in a smaller window. The rounds and what may be counted stay the same.
   if (process.env.CI) {
     test.slow()
     await page.setViewportSize({ width: 920, height: 680 })
   }
+  const press = (b: Locator) => (process.env.CI ? b.evaluate((e: HTMLElement) => new Promise<void>((r) => (e.click(), requestAnimationFrame(() => r())))) : b.click())
   await open(page, '&still')
   await ready(page)
   const round = async () => {
     for (const n of ['Look closer', 'The box', 'Play']) {
-      await page.getByRole('group', { name: 'View' }).getByRole('button', { name: n }).click()
+      await press(page.getByRole('group', { name: 'View' }).getByRole('button', { name: n }))
       await page.waitForTimeout(700)
     }
-    for (const b of await page.locator('.colours li button, .light li button, .poses li button').all()) await b.click()
+    for (const b of await page.locator('.colours li button, .light li button, .poses li button').all()) await press(b)
     await page.waitForTimeout(900)
   }
-  // the first rounds load the carton and the other lights; from then on nothing may be added
+  const count = async () => (({ geometries, textures, programs }) => ({ geometries, textures, programs }))(await facts(page))
+  // the first rounds load the carton and the other lights; a slow machine needs one more to draw them all.
+  // Something that grows with every round never settles and fails here.
   await round()
-  await round()
-  const a = await facts(page)
+  let a = await count()
+  let settled = false
+  for (let i = 0; i < 3 && !settled; i++) {
+    await round()
+    const next = await count()
+    settled = JSON.stringify(next) === JSON.stringify(a)
+    a = next
+  }
+  expect(settled, `still growing: ${JSON.stringify(a)}`).toBe(true)
+  // from then on nothing may be added
   for (let i = 0; i < 5; i++) await round()
   const b = await facts(page)
   expect(b.geometries).toBe(a.geometries)
