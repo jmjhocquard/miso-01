@@ -47,6 +47,11 @@ test('stops drawing when nothing moves and when it is off screen', async ({ page
 })
 
 test('memory stays level through heavy use and is given back at the end', async ({ page }) => {
+  // This counts objects, not speed. Without a graphics card it gets more time and a smaller window; what it may count stays the same.
+  if (process.env.CI) {
+    test.slow()
+    await page.setViewportSize({ width: 920, height: 680 })
+  }
   await open(page, '&still')
   await ready(page)
   const round = async () => {
