@@ -1,0 +1,270 @@
+/* Below the stage: the olive of the carton, the cream of the vinyl, the orange of the paint. Every section closes over the one before like an eyelid. */
+.gallery,
+.making,
+.downloads {
+  position: relative;
+  scroll-margin-top: -1px;
+}
+.gallery {
+  color: var(--paper);
+  background: var(--olive);
+  padding: clamp(72px, 10vw, 160px) 0 clamp(120px, 15vw, 240px);
+  display: grid;
+  gap: clamp(48px, 7vw, 112px);
+}
+.making,
+.downloads {
+  margin-top: calc(-1 * clamp(40px, 7vw, 120px));
+  border-radius: 50% 50% 0 0 / clamp(40px, 7vw, 120px) clamp(40px, 7vw, 120px) 0 0;
+}
+.making {
+  color: var(--bark);
+  background: var(--cream);
+  padding: clamp(110px, 14vw, 230px) var(--edge) clamp(120px, 15vw, 240px);
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: clamp(48px, 7vw, 112px) clamp(16px, 2vw, 32px);
+  align-items: center;
+}
+.downloads {
+  color: var(--bark);
+  background: var(--orange);
+  padding: clamp(110px, 14vw, 230px) var(--edge) clamp(48px, 5vw, 80px);
+}
+.gallery h2,
+.making h2,
+.downloads h2 {
+  font-size: clamp(2.3rem, 6.2vw, 6.4rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.gallery h2 {
+  padding: 0 var(--edge);
+  max-width: min(100%, 14ch);
+}
+
+figure img,
+figure video {
+  width: 100%;
+}
+figure a {
+  display: block;
+}
+figure a:focus-visible {
+  outline-offset: 4px;
+}
+figcaption {
+  margin-top: 12px;
+  font-size: 1.0625rem;
+}
+
+/* ---------------------------------------------------------------- gallery */
+.gallery figure:not(.full) img,
+.gallery video {
+  border-radius: clamp(18px, 2.2vw, 36px);
+}
+.gallery .full figcaption {
+  padding: 0 var(--edge);
+}
+.pair,
+.hands {
+  display: grid;
+  gap: clamp(40px, 4vw, 64px) clamp(20px, 3.4vw, 56px);
+  padding: 0 var(--edge);
+}
+.pair > div {
+  display: grid;
+  gap: clamp(40px, 4vw, 64px);
+}
+.film {
+  width: min(100% - 2 * var(--edge), 76svh, 900px);
+  margin: 0 auto;
+}
+.turn {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px 3px;
+}
+.gallery .turn figure:not(.full) img {
+  border-radius: 0;
+}
+.turn figcaption {
+  text-align: center;
+}
+@media (min-width: 900px) {
+  .pair {
+    grid-template-columns: 6fr 5fr;
+    align-items: end;
+  }
+  .pair > div > figure:first-child {
+    width: 84%;
+  }
+  .hands {
+    grid-template-columns: 7fr 5fr;
+    align-items: end;
+  }
+  .hands.flip {
+    grid-template-columns: 2fr 3fr;
+  }
+}
+@media (min-width: 700px) {
+  .turn {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------------- making of */
+.lead {
+  grid-column: 1 / -1;
+}
+.lead p {
+  margin-top: 28px;
+  max-width: 34em;
+  font-size: clamp(1.125rem, 1.5vw, 1.4rem);
+}
+.compare,
+.facts,
+.bones {
+  grid-column: 1 / -1;
+}
+.compare > div {
+  position: relative;
+  overflow: hidden;
+  border-radius: clamp(18px, 2.2vw, 36px);
+  touch-action: pan-y;
+}
+.compare .over {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--x)) 0 0);
+}
+.compare > div::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 var(--x);
+  width: 4px;
+  translate: -50%;
+  background: var(--paper);
+  pointer-events: none;
+}
+.compare input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+/* the handle is one of its eyes */
+.compare input::-webkit-slider-thumb {
+  appearance: none;
+  width: 56px;
+  height: 56px;
+  border: 5px solid var(--paper);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 40%, var(--paper) 0 9%, transparent 10%), radial-gradient(circle, var(--bark) 0 38%, var(--honey) 40%);
+}
+.compare input::-moz-range-thumb {
+  width: 46px;
+  height: 46px;
+  border: 5px solid var(--paper);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 40%, var(--paper) 0 9%, transparent 10%), radial-gradient(circle, var(--bark) 0 38%, var(--honey) 40%);
+}
+.compare input::-moz-range-track {
+  background: none;
+}
+.compare > div:has(input:focus-visible) {
+  outline: 3px solid var(--bark);
+  outline-offset: 4px;
+}
+.compare input:focus-visible {
+  outline: none;
+}
+.facts h3 {
+  font-size: clamp(1.5rem, 2.2vw, 2.1rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.facts p {
+  margin: 8px 0 36px;
+  max-width: 34em;
+  font-size: 1.125rem;
+}
+.facts p:last-child {
+  margin-bottom: 0;
+}
+.bones img {
+  border-radius: clamp(18px, 2.2vw, 36px);
+}
+@media (min-width: 900px) {
+  .compare {
+    grid-column: 1 / 7;
+  }
+  .facts {
+    grid-column: 8 / -1;
+  }
+}
+
+/* ---------------------------------------------------------------- downloads */
+.downloads > p {
+  margin-top: 28px;
+  max-width: 36em;
+  font-size: 1.125rem;
+}
+.downloads ul {
+  margin: clamp(40px, 5vw, 72px) 0;
+  border-bottom: 3px solid var(--bark);
+}
+.downloads li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 24px;
+  align-items: baseline;
+  padding: 16px 0;
+  border-top: 3px solid var(--bark);
+}
+.downloads li a {
+  font-size: clamp(1.35rem, 2.6vw, 2.3rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+}
+/* the whole row is the link */
+.downloads li a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.downloads li:hover a {
+  text-decoration: underline;
+}
+.downloads li span:not(.size) {
+  grid-column: 1;
+}
+.downloads .size {
+  grid-area: 1 / 2;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 900px) {
+  .downloads li {
+    grid-template-columns: 6fr 5fr 6em;
+  }
+  .downloads li span:not(.size) {
+    grid-column: 2;
+  }
+  .downloads .size {
+    grid-area: 1 / 3;
+    text-align: right;
+  }
+}
