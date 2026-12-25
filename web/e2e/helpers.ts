@@ -45,16 +45,17 @@ export const until = (page: Page, what: string, timeout = 20_000) =>
 export const asleep = (page: Page) =>
   page.waitForFunction(() => (window as any).miso.stage.raf === 0, null, { polling: 200, timeout: process.env.CI ? 120_000 : 15_000 })
 
-/** Where the camera is once it has come to rest. A computer that draws three pictures a second needs longer than a fast one. */
+/** Where the camera is once it has come to rest: exactly where it was sent, in two looks one after the other. How far it moved between two pictures says little, because a slow computer sometimes draws two of them in quick succession. */
 export async function rested(page: Page) {
-  let last = await him(page)
-  for (let i = 0; i < 80; i++) {
+  let before = ''
+  for (let i = 0; i < 240; i++) {
+    const there = await page.evaluate(() => {
+      const { now, goal } = (window as any).miso.stage.rig
+      return Object.keys(goal).every((k) => now[k] === goal[k]) ? JSON.stringify(goal) : ''
+    })
+    if (there && there === before) return (await him(page)).eye
+    before = there
     await page.waitForTimeout(250)
-    const now = await him(page)
-    const same = Math.hypot(...now.eye.map((x, k) => x - last.eye[k])) < 0.002
-    if (same && now.frame > last.frame + 1) return now.eye
-    if (!same || now.frame > last.frame + 1) last = now
-    else if (i > 40) return now.eye // nothing is being drawn: he holds still
   }
   throw new Error('the camera never came to rest')
 }
