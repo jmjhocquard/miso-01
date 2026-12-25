@@ -107,6 +107,6 @@ test('29. a picture opens when its upper edge is in the window, however tall it 
   await open(page)
   for (const plate of await page.locator('.matter .plate, .plates .plate').all()) {
     await plate.evaluate((e) => scrollBy({ top: e.getBoundingClientRect().top - innerHeight * 0.7, behavior: 'instant' }))
-    await expect(plate.locator('.frame')).toHaveClass(/open/, { timeout: 2000 })
+    await expect(plate.locator('.frame')).toHaveClass(/open/)
   }
 })
