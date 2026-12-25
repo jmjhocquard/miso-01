@@ -29,9 +29,10 @@ export const him = (page: Page) =>
       frame: g.render.frame as number, geometries: g.memory.geometries as number, textures: g.memory.textures as number, programs: g.programs.length as number, calls: g.render.calls as number, triangles: g.render.triangles as number,
     }
   })
-/** Waits until he answers a question with yes. Polls inside the page, so a short moment is not missed. */
+/** Waits until he answers a question with yes. Polls inside the page, so a short moment is not missed.
+ * His time goes on by a tenth of a second for each picture at most, so on a build server that draws two pictures a second he needs five times as long. */
 export const until = (page: Page, what: string, timeout = 20_000) =>
-  page.waitForFunction((w) => { const h = (window as any).miso.stage.him; return new Function('h', `return ${w}`)(h) }, what, { polling: 'raf', timeout: process.env.CI ? 120_000 : timeout })
+  page.waitForFunction((w) => { const h = (window as any).miso.stage.him; return new Function('h', `return ${w}`)(h) }, what, { polling: 'raf', timeout: process.env.CI ? Math.max(120_000, timeout * 5) : timeout })
 
 /** Where the camera is once it has come to rest. A computer that draws three pictures a second needs longer than a fast one. */
 export async function rested(page: Page) {

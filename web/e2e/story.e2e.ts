@@ -12,7 +12,7 @@ test('1. he arrives, without a word of complaint from the browser', async ({ pag
   expect(problems).toEqual([])
 })
 test('2. left alone he soaks, and after a while finds something to do by himself', async ({ page }) => {
-  test.setTimeout(150_000)
+  test.setTimeout(process.env.CI ? 480_000 : 150_000)
   await open(page)
   await ready(page)
   await until(page, "h.playing === 'rock' && h.time > 1", 60_000)
@@ -70,7 +70,9 @@ test('7. the soup answers to a finger', async ({ page }) => {
     return null
   })
   expect(hit).not.toBeNull()
-  await page.waitForTimeout(300)
+  // 0.3 seconds of his own time, however slowly this computer draws. The clip is a loop of 8 seconds
+  const { time } = await him(page)
+  await until(page, `(h.time - ${time} + 8) % 8 > 0.29`)
   expect((await him(page)).wave).toBeGreaterThan(1e-4)
 })
 test('8. scrolling through the whole story leaves nothing broken', async ({ page }) => {
