@@ -2,7 +2,9 @@
 
 ## Made for this project
 
-The character, sculpt, markings, animation, soup, pictures, texts and website are original. No outside models, textures, HDRI images or paid generation services were used.
+The character, sculpt, markings, animation, soup, box, pictures, texts and website are original. No outside models, textures, HDRI images, motion data or paid generation services were used.
+
+The same list, with versions, is on the site under [Credits](https://jmjhocquard.github.io/miso-01/credits/).
 
 Made with [Claude Code](https://claude.com/claude-code) under the direction of the project owner. Claude Opus 5.6 did the work, Claude Fable 5.2 gave the independent art and technical reviews.
 

@@ -11,7 +11,7 @@ JOBS = {
     'matter-dip': ('Soak@0', (-.30, -1, .16), (-.055, -.20, .455), .26, 2400, 1350, 'soak', 'own'),
     'matter-rim': ('Soak@0', (-.62, -.80, .42), (-.185, -.235, .315), .26, 1800, 1500, 'soak', 'own'),
     'matter-broth': ('Soak@0', (-.9, -.35, .66), (.095, -.205, .262), .37, 1800, 1800, 'soak', 'own'),
-    'matter-cord': ('Soak@0', (-.35, -.90, .22), (.29, -.04, .72), .36, 1500, 1800, 'soak', 'own'),
+    'matter-cord': ('Soak@0', (-.35, -.90, .40), (.318, -.04, .71), .245, 1800, 1400, 'soak', 'own'),
     'making-final': ('Soak@0', H, (.045, 0, .468), 1.22, 1440, 1800, 'soak', 'own'),
     'plate-visitor': ('Soak@90', (-.42, -.90, .20), (.03, 0, .47), 1.10, 2400, 1500, 'soak', 'own'),
     'plate-sunk': ('Sink@60', (-.30, -.95, .26), (.055, 0, .44), 1.18, 1500, 1800, 'soak', 'own'),
@@ -22,6 +22,10 @@ JOBS = {
     'plate-startled': ('Startle@13', H, (.045, 0, .52), 1.30, 1500, 1800, 'soak', 'own'),
     'plate-bisque': ('Greet@40', (-.38, -.92, .22), (.04, 0, .47), 1.14, 2100, 1500, 'bisque', 'own'),
     'plate-edamame': ('Dip@50', H, (.045, 0, .468), 1.20, 1500, 1800, 'edamame', 'own'),
+    'plate-kabocha': ('Cheer@35', H, (.045, 0, .50), 1.30, 2100, 1500, 'kabocha', 'own'),
+    'plate-yawn': ('Stretch@44', (-.34, -.94, .20), (.03, 0, .50), 1.20, 1500, 1800, 'soak', 'own'),
+    'plate-sulk': ('Sulk@111', (-.53, -.85, .24), (.045, 0, .44), 1.10, 1500, 1500, 'soak', 'own'),
+    **{f'turn-{n}': ('Soak@0', d, (.03, 0, .475) if n != 'top' else (.03, 0, .3), 1.12, 1100, 1300, 'soak', '#E2D7BF') for n, d in dict(front=(0, -1, .16), left=(-1, 0, .16), right=(1, 0, .16), back=(0, 1, .16), three=H, top=(0, -.12, 1)).items()},
 }
 def sheen(s, at, d, power):
     """One soft window behind the soup, where its surface mirrors it into the camera. Without it a close view from above shows a liquid as if it were matt."""
@@ -34,8 +38,8 @@ def main():
         when, d, t, h, w, hp, ed, gr = JOBS[name]; path = os.path.join(out, name + '.png')
         if os.path.exists(path): print('PLATE', name, 'exists'); continue
         E = lookdev.EDITIONS[ed]
-        if piv is None: piv, cam = lookdev.stage(s, E['ground'] if gr == 'own' else lookdev.GROUNDS[gr]); lookdev.engine(s, 'cycles', n)
-        lookdev.ground(E['ground'] if gr == 'own' else lookdev.GROUNDS[gr]); ed == worn or lookdev.assign(lookdev.materials(E)); worn = ed         # a new set replaces the one before
+        if piv is None: piv, cam = lookdev.stage(s, E['ground'] if gr == 'own' else lookdev.GROUNDS.get(gr, gr)); lookdev.engine(s, 'cycles', n)
+        lookdev.ground(E['ground'] if gr == 'own' else lookdev.GROUNDS.get(gr, gr)); ed == worn or lookdev.assign(lookdev.materials(E)); worn = ed         # a new set replaces the one before
         if '@' in when: c, f = when.split('@'); anim.assign(toy.arm, bpy.data.actions[c]); s.frame_set(int(f))
         else: toy.arm.animation_data and setattr(toy.arm.animation_data, 'action', None); toy.neutral(); pose.POSES[when](toy)
         toy.arm.update_tag(); bpy.context.view_layer.update(); d = Vector(d).normalized(); cam.data.type = 'PERSP'; cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 24; cam.data.lens = 85; cam.data.clip_start = .02

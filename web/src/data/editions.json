@@ -23,5 +23,10 @@
     "name": "Edamame", "note": "Picked early. Still opinionated.", "ground": "#E9B7A6", "type": "#12291F",
     "body": "#CBD79A", "warm": "#E2DFA6", "mark": "#17513A", "mark_thin": "#4E8A5E", "lacquer": "#2B2A5C", "inside": "#D9583B", "clay": "#D9C69C", "amber": "#E8694A", "broth": "#8FA83A", "cloud": "#D5DE8E",
     "cord": "#F0E3C2", "pod": "#D9583B", "pod_warm": "#EB8460", "soy": "#EFE3B8", "hilum": "#17513A", "iris": "#C98A1E", "iris_light": "#F0C250", "ink": "#0F2019", "white": "#FAF9EA", "mouth": "#143A2A", "tofu": "#FAF6E4", "leek": "#D9583B", "leek_in": "#F6D9C4", "wakame": "#17513A"
+  },
+  "kabocha": {
+    "name": "Kabocha", "note": "Two hours in the oven with the lid on. Sweet, within reason.", "ground": "#22364F", "type": "#F6E7C8",
+    "body": "#E8892B", "warm": "#F1B25A", "mark": "#1F4A3A", "mark_thin": "#557F55", "lacquer": "#EADDC2", "inside": "#1F4A3A", "clay": "#7E5230", "amber": "#C7421F", "broth": "#D17A24", "cloud": "#F3C685",
+    "cord": "#EDE1C8", "pod": "#8DA54A", "pod_warm": "#B0B45E", "soy": "#F2E2BC", "hilum": "#3A2116", "iris": "#3E6B4E", "iris_light": "#8DB27A", "ink": "#1B1510", "white": "#FBF5E6", "mouth": "#5A1F10", "tofu": "#FBF3E0", "leek": "#6F9A34", "leek_in": "#EAF0CE", "wakame": "#1F4A3A"
   }
 }

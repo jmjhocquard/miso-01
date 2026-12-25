@@ -8,15 +8,18 @@ RIM, FLOOR, UNDER = .300, .0820, .0452
 FOOT = [(.048, .0452), (.061, .0452), (.074, .0449), (.086, .0440), (.0945, .0422), (.0995, .0380), (.1015, .0300), (.1025, .0180), (.1045, .0070), (.1080, .0014), (.1130, 0), (.1180, .0004), (.1230, .0018), (.1280, .0046), (.1325, .0092), (.1355, .0155), (.1372, .0230), (.1400, .0372)]      # one whole ring. Its outer edge is a slow curve: he leans on it, rolls over it and walks on it (roll.py)
 OUTER = catmull([(*q, 0, 0) for q in ((.1300, .0290), (.1400, .0372), (.1640, .0445), (.1950, .0530), (.2240, .0675), (.2505, .0890), (.2725, .1170), (.2890, .1500), (.3005, .1870), (.3080, .2260), (.3125, .2600), (.3155, .2800), (.3170, .2900))], 24)[24:, :2]
 LIP = [(.3168, .2920), (.3142, .2972), (.3094, .3000), (.3045, .2982), (.3012, .2935)]
+WIDE = lambda q: [(r * (1 + .05 * float(sstep(.040, .135, z))), z) for r, z in q]                                   # v3.1: the bowl opens 5 % wider above the same foot, so that he sits in soup and not in a cup
+OUTER, LIP = A(WIDE(OUTER)), WIDE(LIP)
 def _inner():
-    d = unit(np.gradient(OUTER, axis=0)); q = OUTER + np.c_[-d[:, 1], d[:, 0]] * np.interp(OUTER[:, 1], (.045, .070, .110, .160, .200, .247, .275), (.034, .031, .0275, .0235, .0215, .0193, .0168))[:, None]; q = q[(q[:, 1] < .284) & (q[:, 0] > .2150)][::-1]; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; m = 11
+    d = unit(np.gradient(OUTER, axis=0)); q = OUTER + np.c_[-d[:, 1], d[:, 0]] * np.interp(OUTER[:, 1], (.045, .070, .110, .160, .200, .247, .275), (.034, .031, .0275, .0235, .0215, .0193, .0168))[:, None]; q = q[(q[:, 1] < .284) & (q[:, 0] > .2236)][::-1]; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; m = 11
     return [tuple(np.interp(x, l, q[:, k]) for k in (0, 1)) for x in l[-1] * np.linspace(0, 1, m)]
 def _outer(n=13): l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(OUTER, axis=0), axis=1))]; return [tuple(np.interp(x, l, OUTER[:, k]) for k in (0, 1)) for x in l[-1] * np.linspace(0, 1, n)[1:-1]]
-SEC = [(0, UNDER)] + FOOT + _outer() + LIP + _inner() + [(.1880, .0905), (.1560, .0850), (.1200, .0825), (.0850, .0820), (.0500, .0820), (0, .0820)]
+SEC = [(0, UNDER)] + FOOT + _outer() + LIP + _inner() + [(.1946, .0905), (.1580, .0850), (.1200, .0825), (.0850, .0820), (.0500, .0820), (0, .0820)]
 WALL_R = float(np.interp(BROTH, [z for r, z in _inner()][::-1], [r for r, z in _inner()][::-1])); WALL = float((np.interp(BROTH + .012, [z for r, z in _inner()][::-1], [r for r, z in _inner()][::-1]) - WALL_R) / .012)      # radius of the wall at the broth, and how much it opens
-LFOOT = [(.050, .0405), (.064, .0404), (.078, .0400), (.090, .0388), (.0985, .0358), (.1035, .0305), (.1070, .0255), (.1120, .0228), (.1180, .0220), (.1240, .0226), (.1290, .0248), (.1330, .0290), (.1365, .0335), (.1420, .0385)]      # the ladle has the same foot, half as high: a small bowl, not a teacup
-LSEC = [(0, .0405)] + LFOOT + SEC[len(FOOT) + 1:]; TIP = at(_c, SEND)
-LS, LTILT = .330, 6; LC = TIP + A([.1085, -.003, -.041 - RIM * .330])
+_round = lambda q, n: [tuple(p[:2]) for p in catmull([(r, z, 0, 0) for r, z in q], n)]
+# The ladle is a scoop, not a small bowl: no foot, a low round wall, thin at the lip, a shallow hollow in which the bean can be seen
+LSEC = [(0, .0300)] + _round(((.028, .0304), (.075, .0345), (.128, .0465), (.180, .0690), (.225, .1030), (.258, .1460), (.279, .1900), (.291, .2240)), 3) + [(.2935, .2325), (.2905, .2382), (.2845, .2398), (.2785, .2370), (.2745, .2300)] + _round(((.2705, .2150), (.258, .1760), (.236, .1350), (.203, .1010), (.160, .0760), (.112, .0610), (.062, .0540), (.024, .0530)), 2) + [(0, .0530)]; LRIM = .2398; TIP = at(_c, SEND)
+LS, LTILT = .330, 6; LC = TIP + A([.1000, -.003, -.130])
 def lathe(sec, n, warp=None, under=None, **f):
     c = Cage(); a = TAU * np.arange(n) / n; P = lambda r, z: (lambda q: q if warp is None else warp(q, a, r, z))(np.c_[r * np.sin(a), -r * np.cos(a), np.full(n, z)]); rings = [c.add(P(r, z), **f) for r, z in sec if r > 0]
     for i in range(len(rings) - 1): c.band(rings[i], rings[i + 1])
@@ -27,10 +30,10 @@ def bowl():
     """A closed shell that can be looked at alone and from below: whole foot ring, bare floor inside it with the small nib that the potter's knife leaves."""
     def shape(P, a, r, z): P[:, :2] *= (1 + (.0028 * np.cos(2 * a + .7) + .0012 * np.cos(3 * a - 1.1)) * sstep(.15, .30, z))[:, None]; return P      # the lip of a thrown bowl is never quite round: .9 thousandths, .16 mm
     return out(lathe(SEC, 64, shape, under=lambda p, x, y: A([p[0], p[1], UNDER - .0030 * math.exp(-(p[0] ** 2 + p[1] ** 2) / .012 ** 2)])))
-STUB = [(*(TIP + A(o)), r) for o, r in (((-.0012, 0, .0105), .0172), ((.0010, -.0002, -.010), .0168), ((.0044, -.0010, -.030), .0168), ((.0078, -.0020, -.047), .0180), ((.0110, -.0025, -.066), .0175), ((.0165, -.0028, -.084), .0140), ((.0240, -.0030, -.098), .0070))]
+STUB = [(*(TIP + A(o)), r) for o, r in (((-.0012, 0, .0105), .0172), ((.0010, -.0002, -.010), .0168), ((.0028, -.0010, -.030), .0164), ((.0046, -.0020, -.048), .0160), ((.0090, -.0025, -.064), .0150), ((.0190, -.0028, -.0790), .0112), ((.0272, -.0030, -.0905), .0042))]
 def ladle():
     V, Q, F = out(lathe(LSEC, 48)); V = (V * LS) @ rot('Y', LTILT).T + LC; q = V - LC; n = unit(q * A([1, 1, 0]) + 1e-9); outer = np.hypot(q[:, 0], q[:, 1]) > .5 * LS * .16; up = V[:, 2] - (TIP[2] - .098); w = np.exp(-(np.abs(q[:, 1]) / .0240) ** 4) * (q[:, 0] < 0) * sstep(0, .030, up) * outer
-    return V + (n * .0052 + A([0, 0, .0105]) * sstep(.045, .060, up)[:, None]) * w[:, None], Q, F          # the wall swells where the handle joins, so both read as one piece
+    return V + (n * .0052 + A([0, 0, .0105]) * sstep(.036, .048, up)[:, None]) * w[:, None], Q, F          # the wall swells where the handle joins, so both read as one piece
 MEN_W, MEN_B, MEN_L = .0110, .0130, .0130                                                                     # meniscus: height at the bowl, height at the body, length over which it fades
 BODY_X = float(np.interp(BROTH, _p[_k:, 0], _p[_k:, 1])); BODY_Y = BODY_X * .91
 def broth():
@@ -44,7 +47,7 @@ def broth():
     c.q = [f[::-1] for f in c.q]; return out(c)                                                            # faces up: a browser draws front sides only
 def volume(travel, level):
     """Liquid between floor, wall and body when the body stands higher by travel and the surface by level."""
-    z = np.linspace(FLOOR, BROTH + level, 400); inn = _inner() + [(.1880, .0905), (.1560, .0850), (.1200, .0825), (.0850, .0820)]; w = np.interp(z, [q[1] for q in inn][::-1], [q[0] for q in inn][::-1]); lift = lambda q: q + travel * sstep(.086, .150, q); rest = _p[_p[:, 1] > 0]; b = np.interp(z, lift(rest[:, 0]), rest[:, 1]); f = math.pi * (w * w - .91 * b * b); return float(((f[1:] + f[:-1]) / 2 * np.diff(z)).sum())
+    z = np.linspace(FLOOR, BROTH + level, 400); inn = _inner() + [(.1946, .0905), (.1580, .0850), (.1200, .0825), (.0850, .0820)]; w = np.interp(z, [q[1] for q in inn][::-1], [q[0] for q in inn][::-1]); lift = lambda q: q + travel * sstep(.086, .150, q); rest = _p[_p[:, 1] > 0]; b = np.interp(z, lift(rest[:, 0]), rest[:, 1]); f = math.pi * (w * w - .91 * b * b); return float(((f[1:] + f[:-1]) / 2 * np.diff(z)).sum())
 def levels():
     v = volume(0, 0); out_ = []
     for t in slosh.LEVEL_Z:
@@ -142,7 +145,7 @@ def stub():
 def lash():
     p1 = at(_c, SEND - .020); T = unit(at(_c, SEND) - p1); x = unit(np.cross(T, [0, 1., 0])); y = np.cross(T, x); k = np.linspace(0, 1, 90); a = TAU * 4.25 * k; h = (k - .5) * .0300; r = .0196 + .0016 * sstep(.93, 1, k) - .003 * (1 - sstep(0, .07, k))
     return sweep([(*(p1 + T * (h[i] + .010) + r[i] * (math.cos(a[i]) * x + math.sin(a[i]) * y)), .0040) for i in range(90)], np.linspace(0, 1, 121), 8, lambda t, a: (np.cos(a), np.sin(a)))
-BEAN_C, BEAN_R = LC + A([.006, 0, .0600]), A([.0345, .0290, .0270]); BEAN_F = unit(A([-.45, -1, .62]))
+BEAN_C, BEAN_R = LC + A([.004, -.004, .0520]), A([.0345, .0290, .0270]); BEAN_F = unit(A([-.45, -1, .62]))
 def bean():
     """Soybean: plump on the back, flatter at the seam, with a pressed eye (hilum)."""
     c = Cage(); n = 32; a = TAU * np.arange(n) / n; ring = first = None

@@ -19,8 +19,15 @@ interface Rig {
   wide: number
   exposure: number
 }
-export type LightId = 'studio' | 'window' | 'lantern'
-export const LIGHTS: { id: LightId; name: string }[] = [{ id: 'studio', name: 'Studio' }, { id: 'window', name: 'Window' }, { id: 'lantern', name: 'Lantern' }]
+export type LightId = 'studio' | 'daylight' | 'window' | 'lantern' | 'backlight' | 'print'
+export const LIGHTS: { id: LightId; name: string; remark: string }[] = [
+  { id: 'studio', name: 'Studio', remark: 'One large lamp from the left, a narrow one behind him. The light of every plate.' },
+  { id: 'daylight', name: 'Daylight', remark: 'A north window on an overcast day. Hides nothing, flatters nobody.' },
+  { id: 'window', name: 'Late sun', remark: 'Low, warm, through a window with two panes.' },
+  { id: 'lantern', name: 'Lantern', remark: 'Dinner. The blue is from outside.' },
+  { id: 'backlight', name: 'Backlight', remark: 'Two lamps behind him and very little in front. Mostly outline.' },
+  { id: 'print', name: 'Two inks', remark: 'Pink from one side, green from the other, like a cheap poster.' },
+]
 
 // Lamps stand where they stand in the Blender studio (y up, he is one unit tall). They never move: he turns, as on a turntable.
 const RIGS: Record<LightId, Rig> = {
@@ -50,6 +57,33 @@ const RIGS: Record<LightId, Rig> = {
       { at: [1.7, 1.2, -1.6], to: [0, 0.55, 0], size: [0.5, 1.9], power: 18, tint: '#86a8ff' },
     ],
     air: { power: 0.12, tint: '#7c8cc0' }, ground: 0.42, shadow: 0.7, wide: 0.22, exposure: 1.12,
+  },
+  daylight: {
+    key: { from: [-1.2, 2.6, 1.5], power: 1.05, tint: '#eef4ff' }, rim: { from: [1.7, 1.4, -1.5], power: 0.35, tint: '#ffffff' },
+    cards: [
+      { at: [-2.2, 1.5, 1.3], to: [0, 0.45, 0], size: [2.4, 2.2], power: 3.6, tint: '#e9f1ff' },
+      { at: [0.2, 2.9, 0.4], to: [0, 0.4, 0], size: [2.6, 2.2], power: 1.5, tint: '#f4f7ff' },
+      { at: [2.2, 0.8, 1.2], to: [0, 0.4, 0], size: [2.0, 1.8], power: 0.6, tint: '#fff3e6' },
+    ],
+    air: { power: 0.42, tint: '#eef1f4' }, ground: 1, shadow: 0.46, wide: 0.42, exposure: 1.02,
+  },
+  backlight: {
+    key: { from: [-1.7, 1.7, -1.9], power: 2.6, tint: '#ffe2bd' }, rim: { from: [1.9, 1.3, -1.6], power: 2.4, tint: '#ffd9c0' },
+    cards: [
+      { at: [-1.7, 1.4, -1.9], to: [0, 0.5, 0], size: [0.5, 2.2], power: 26, tint: '#ffe2bd' },
+      { at: [1.9, 1.2, -1.6], to: [0, 0.5, 0], size: [0.4, 2.2], power: 22, tint: '#ffd2b4' },
+      { at: [-1.2, 0.6, 2.4], to: [0, 0.4, 0], size: [1.6, 1.2], power: 0.85, tint: '#cfd8ff' },
+    ],
+    air: { power: 0.1, tint: '#8f94b8' }, ground: 0.4, shadow: 0.62, wide: 0.24, exposure: 1.08,
+  },
+  print: {
+    key: { from: [-2.0, 1.5, 1.6], power: 1.7, tint: '#ff6f8f' }, rim: { from: [2.0, 1.3, 0.3], power: 1.7, tint: '#3fd6b4' },
+    cards: [
+      { at: [-2.0, 1.4, 1.5], to: [0, 0.45, 0], size: [1.2, 1.8], power: 8, tint: '#ff7a94' },
+      { at: [2.1, 1.2, 0.3], to: [0, 0.45, 0], size: [1.0, 1.9], power: 9, tint: '#3fd6b4' },
+      { at: [0.2, 0.7, 2.6], to: [0, 0.4, 0], size: [1.4, 0.8], power: 1.5, tint: '#ffeedd' },
+    ],
+    air: { power: 0.24, tint: '#efe2ea' }, ground: 0.92, shadow: 0.6, wide: 0.28, exposure: 1.04,
   },
 }
 const CENTRE = new Vector3(0, 0.45, 0)

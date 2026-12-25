@@ -18,8 +18,30 @@ export async function fetchAgain(url: string, signal?: AbortSignal, waits = [600
   }
 }
 
-async function picture(url: string, gl: WebGLRenderer, signal?: AbortSignal): Promise<Texture> {
-  const blob = await (await fetchAgain(url, signal)).blob()
+/** Reads a file and says how much of it has come. */
+async function read(url: string, signal?: AbortSignal, more?: (bytes: number) => void): Promise<Uint8Array<ArrayBuffer>> {
+  const r = await fetchAgain(url, signal)
+  if (!r.body || !more) return new Uint8Array(await r.arrayBuffer())
+  const parts: Uint8Array[] = []
+  let size = 0
+  for (const from = r.body.getReader(); ; ) {
+    const { done, value } = await from.read()
+    if (done) break
+    parts.push(value)
+    more(value.length)
+    size += value.length
+  }
+  const all = new Uint8Array(size)
+  let at = 0
+  for (const p of parts) {
+    all.set(p, at)
+    at += p.length
+  }
+  return all
+}
+
+async function picture(url: string, gl: WebGLRenderer, signal?: AbortSignal, more?: (bytes: number) => void): Promise<Texture> {
+  const blob = new Blob([await read(url, signal, more)], { type: 'image/webp' })
   // shares and distances, not colours: nothing may convert them on the way
   const image = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
   const t = new Texture(image)
@@ -30,15 +52,20 @@ async function picture(url: string, gl: WebGLRenderer, signal?: AbortSignal): Pr
   return t
 }
 
-export interface Parcel { gltf: GLTF; maps: Maps }
-export async function load(base: string, gl: WebGLRenderer, small: boolean, signal?: AbortSignal): Promise<Parcel> {
+export interface Parcel { gltf: GLTF; maps: Maps; bytes: number }
+/** Everything he is made of. more: bytes that have come so far. */
+export async function load(base: string, gl: WebGLRenderer, small: boolean, signal?: AbortSignal, more?: (bytes: number) => void): Promise<Parcel> {
+  let come = 0
+  const count = (n: number) => more?.((come += n))
+  let bytes = 0
   const s = small ? '_small' : ''
   const model = async () => {
-    const data = await (await fetchAgain(`${base}miso.glb`, signal)).arrayBuffer()
+    const data = (await read(`${base}miso.glb`, signal, count)).buffer
+    bytes = data.byteLength
     const loader = new GLTFLoader()
     loader.setMeshoptDecoder(MeshoptDecoder)
     return loader.parseAsync(data, base)
   }
-  const [gltf, mark, tone, props] = await Promise.all([model(), ...['mark', 'tone', 'props'].map((n) => picture(`${base}${n}${s}.webp`, gl, signal))] as const)
-  return { gltf, maps: { mark, tone, props } as Maps }
+  const [gltf, mark, tone, props] = await Promise.all([model(), ...['mark', 'tone', 'props'].map((n) => picture(`${base}${n}${s}.webp`, gl, signal, count))] as const)
+  return { gltf, bytes, maps: { mark, tone, props } as Maps }
 }

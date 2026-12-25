@@ -1,0 +1,117 @@
+---
+import Page from '../../layouts/Page.astro'
+import '../../styles/playground.css'
+import { CLIPS } from '../../data/clips'
+import { EDITIONS } from '../../data/editions'
+import { GROUNDS, JOINTS, LOOKS, POSES, SPEEDS, VIEWS } from '../../data/studio'
+import { LIGHTS } from '../../stage/room'
+import { FINISHES } from '../../stage/coat'
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+const tabs = [['acts', 'Acts'], ['pose', 'Pose'], ['dress', 'Dress'], ['inspect', 'Inspect']]
+---
+<Page page="playground" title="Playground. MISO / 01" description="Sit with MISO: play his eighteen animations, pull the strings of his rig, change his bath, his light and his material, and look under the glaze.">
+  <Fragment slot="before">
+    <a class="skip" href="#desk">Skip to the controls</a>
+    <div class="ground" id="ground" aria-hidden="true"><i class="lash"></i><i class="lid"></i></div>
+  </Fragment>
+  <main id="main" class="play">
+    <h1 class="unseen">Playground</h1>
+    <div class="table" id="table" tabindex="0" role="application" aria-roledescription="turntable" aria-label="MISO on a turntable. Arrow keys turn and tilt him, with Shift they move the picture. Plus and minus come closer and go back, 0 returns to the start, space holds him still.">
+      <canvas id="miso" aria-hidden="true"></canvas>
+      <img class="stand-in" id="stand-in" src={`${base}miso/still/studio.webp`} srcset={`${base}miso/still/studio_small.webp 760w, ${base}miso/still/studio.webp 1500w`} sizes="(max-aspect-ratio: 1/1) 60svh, 118svh" width="1500" height="1500" alt="MISO, a pale garlic bulb with a red half face, sits in a red bowl of soup, one hand on the rim." fetchpriority="high" />
+      <div class="handles" id="handles" hidden>{JOINTS.map((j) => <button type="button" data-handle={j.id} aria-label={j.name} aria-pressed="false"><i></i></button>)}</div>
+    </div>
+    <div class="arrive" id="arrive" role="progressbar" aria-label="He is on his way" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span>He is on his way</span><i></i></div>
+
+    <section class="desk" id="desk" aria-label="Controls" tabindex="-1">
+      <div class="tabs" role="tablist" aria-label="What to do with him">
+        {tabs.map(([id, name], i) => <button type="button" role="tab" id={`tab-${id}`} aria-controls={`panel-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{name}</button>)}
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-acts" aria-labelledby="tab-acts">
+        <h2 class="unseen">Acts</h2>
+        <ul class="words" id="acts">{CLIPS.map((c) => <li><button type="button" data-act={c.id}>{c.name}</button></li>)}</ul>
+        <div class="player" id="player">
+          <p class="remark" id="remark-acts">{CLIPS[0].line}</p>
+          <div class="run">
+            <button type="button" class="bean" id="hold">Hold</button>
+            <button type="button" class="word" id="again">Again</button>
+            <button type="button" class="word" id="loop" aria-pressed="false">Loop</button>
+            <button type="button" class="word" id="neutral">Neutral</button>
+          </div>
+          <label class="scrub"><span class="unseen">Moment in the movement</span><input type="range" id="scrub" min="0" max={CLIPS[0].frames} step="1" value="0" autocomplete="off" /></label>
+          <p class="clock"><span id="now">0.0</span> of <span id="long">8.0</span> seconds</p>
+        </div>
+        <p class="unseen" id="told" role="status"></p>
+        <fieldset class="pick"><legend>Speed</legend>{SPEEDS.map((s) => <label><input type="radio" name="speed" value={s.id} checked={s.id === '1'} /><span>{s.name}</span></label>)}</fieldset>
+        <label class="switch"><input type="checkbox" id="alive" checked /><span><b>Let him react.</b> <span id="lively">His eyes follow the pointer, a finger gets an answer, left alone he finds something to do.</span><span id="quiet" hidden>A finger gets an answer. Your computer asks for less movement, so he starts nothing by himself.</span></span></label>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-pose" aria-labelledby="tab-pose" hidden>
+        <h2 class="unseen">Pose</h2>
+        <p class="remark first" id="late" role="alert" hidden>The strings did not arrive. <button type="button" class="word">Try again</button></p>
+        <div class="strung" id="strung" inert>
+          <p class="remark first">The clips are off. Pull him by a dot, or choose.</p>
+          <ul class="words" id="poses">{POSES.map((p) => <li><button type="button" data-pose={p.id}>{p.name}</button></li>)}</ul>
+          <div class="kept" id="kept" hidden><h3>Yours</h3><ul class="words" id="kept-list"></ul></div>
+          <div class="joints" role="radiogroup" aria-label="Joint">{JOINTS.map((j, i) => <label><input type="radio" name="joint" value={j.id} checked={i === 0} autocomplete="off" /><span>{j.name}</span></label>)}</div>
+          <p class="remark" id="remark-pose">{JOINTS[0].note}</p>
+          <div id="strings" class="strings"></div>
+          <div class="run">
+            <button type="button" class="bean" id="keep">Keep this pose</button>
+            <button type="button" class="word" id="loosen">Let go</button>
+          </div>
+          <p class="note">Kept poses stay in this browser. Nobody else sees them.</p>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-dress" aria-labelledby="tab-dress" hidden>
+        <h2 class="unseen">Dress</h2>
+        <fieldset class="set"><legend>Bath</legend><ul class="words small">{EDITIONS.map((e, i) => <li><button type="button" data-bath={e.id} aria-pressed={i === 0 ? 'true' : 'false'}><i style={`--dye:${e.mark};--clay:${e.body}`}></i>{e.name}</button></li>)}</ul></fieldset>
+        <fieldset class="set"><legend>Material</legend><ul class="words small">{FINISHES.map((f, i) => <li><button type="button" data-finish={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.name}</button></li>)}</ul></fieldset>
+        <fieldset class="set"><legend>Light</legend><ul class="words small">{LIGHTS.map((l, i) => <li><button type="button" data-light={l.id} aria-pressed={i === 0 ? 'true' : 'false'}>{l.name}</button></li>)}</ul></fieldset>
+        <fieldset class="set"><legend>Ground</legend><div class="chips">{GROUNDS.map((g, i) => <button type="button" data-ground={g.id} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={g.name} title={g.name} style={g.colour ? `--chip:${g.colour}` : ''}></button>)}</div></fieldset>
+        <p class="remark" id="remark-dress" aria-live="polite">{EDITIONS[0].note}</p>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-inspect" aria-labelledby="tab-inspect" hidden>
+        <h2 class="unseen">Inspect</h2>
+        <ul class="words" id="looks">{LOOKS.map((l, i) => <li><button type="button" data-look={l.id} aria-pressed={i === 0 ? 'true' : 'false'}>{l.name}</button></li>)}</ul>
+        <p class="remark" id="remark-inspect" aria-live="polite">{LOOKS[0].remark}</p>
+        <div class="joints" id="parts" role="radiogroup" aria-label="Material" hidden></div>
+        <h3>What the file holds</h3>
+        <dl class="facts" id="facts"></dl>
+        <h3>What is being drawn</h3>
+        <dl class="facts" id="work"></dl>
+      </div>
+    </section>
+
+    <div class="camera" role="group" aria-label="Camera">
+      <span class="group">
+        <label class="view"><span class="unseen">View</span><select id="view">{VIEWS.map((v) => <option value={v.id}>{v.name}</option>)}</select><i aria-hidden="true"></i></label>
+        <span class="zoom" role="group" aria-label="Distance"><button type="button" id="farther" aria-label="Further away">−</button><b aria-hidden="true">Zoom</b><button type="button" id="closer" aria-label="Closer">+</button></span>
+        <button type="button" class="word" id="reset">Reset</button>
+      </span>
+      <span class="group">
+        <button type="button" class="word" id="snap">Picture</button>
+        <label class="clear"><input type="checkbox" id="clear" /><span>Clear ground</span></label>
+      </span>
+      <span class="group">
+        <button type="button" class="word" id="full" aria-pressed="false" hidden>Full screen</button>
+        <button type="button" class="word" id="fold" aria-expanded="true" aria-controls="desk">Hide<span>&nbsp;controls</span></button>
+      </span>
+    </div>
+    <div class="blink" id="blink" aria-hidden="true"><i></i></div>
+    <p class="news" id="news" role="status"></p>
+    <div class="without" id="without" hidden>
+      <h2>He stays a picture today</h2>
+      <p id="why"></p>
+      <p><button type="button" class="bean" id="retry">Try again</button></p>
+      <p>Everything else works without him: <a href={base}>meet MISO</a>, <a href={`${base}process/`}>see how he was made</a>.</p>
+    </div>
+    <noscript><div class="without"><h2>He stays a picture today</h2><p>The playground needs JavaScript. <a href={base}>Meet MISO</a> and <a href={`${base}process/`}>how he was made</a> do not.</p></div></noscript>
+  </main>
+  <script>
+    import '../../playground/main'
+  </script>
+</Page>

@@ -7,7 +7,7 @@ on:
         description: Released tag to publish again
         required: true
         type: choice
-        options: [v2.0.0, v3.0.0]
+        options: [v2.0.0, v3.0.0, v3.1.0]
 
 permissions:
   contents: read

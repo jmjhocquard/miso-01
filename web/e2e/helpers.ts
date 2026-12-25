@@ -1,14 +1,21 @@
 import { expect, type Page } from '@playwright/test'
 
-/** Opens the page and collects everything the browser complains about. */
-export async function open(page: Page, hash = '', query = '') {
+/** Opens a page and collects everything the browser complains about. */
+export async function open(page: Page, path = '') {
   const problems: string[] = []
   page.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
   page.on('pageerror', (e) => problems.push(e.message))
   page.on('response', (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`))
-  await page.goto(`./?debug${query}${process.env.CI ? '&light' : ''}${hash}`)
+  await page.goto('./' + path)
   return problems
 }
+/** The playground, with a door for questions. A build server draws the light version. */
+export const play = (page: Page, hash = '', query = '') => open(page, `playground/?debug${query}${process.env.CI ? '&light' : ''}${hash}`)
+/** Goes to a place in a page without the ride. */
+export const at = (page: Page, q: string, block: ScrollLogicalPosition = 'start') => page.locator(q).first().evaluate((e, b) => e.scrollIntoView({ behavior: 'instant', block: b }), block)
+/** Pictures that are in the window, or were, have arrived and can be shown. */
+export const pictures = (page: Page, q: string) =>
+  expect.poll(() => page.locator(q).evaluateAll((all) => (all as HTMLImageElement[]).filter((i) => !(i.complete && i.naturalWidth > 50)).map((i) => i.currentSrc || i.src))).toEqual([])
 export const ready = (page: Page) => expect(page.locator('main[data-ready=true]')).toBeAttached({ timeout: process.env.CI ? 180_000 : 45_000 })
 
 /** What he is doing, asked of himself. `window.miso` exists only with ?debug. */
@@ -38,16 +45,17 @@ export const until = (page: Page, what: string, timeout = 20_000) =>
 export const asleep = (page: Page) =>
   page.waitForFunction(() => (window as any).miso.stage.raf === 0, null, { polling: 200, timeout: process.env.CI ? 120_000 : 15_000 })
 
-/** Where the camera is once it has come to rest. A computer that draws three pictures a second needs longer than a fast one. */
+/** Where the camera is once it has come to rest: exactly where it was sent, in two looks one after the other. How far it moved between two pictures says little, because a slow computer sometimes draws two of them in quick succession. */
 export async function rested(page: Page) {
-  let last = await him(page)
-  for (let i = 0; i < 80; i++) {
+  let before = ''
+  for (let i = 0; i < 240; i++) {
+    const there = await page.evaluate(() => {
+      const { now, goal } = (window as any).miso.stage.rig
+      return Object.keys(goal).every((k) => now[k] === goal[k]) ? JSON.stringify(goal) : ''
+    })
+    if (there && there === before) return (await him(page)).eye
+    before = there
     await page.waitForTimeout(250)
-    const now = await him(page)
-    const same = Math.hypot(...now.eye.map((x, k) => x - last.eye[k])) < 0.002
-    if (same && now.frame > last.frame + 1) return now.eye
-    if (!same || now.frame > last.frame + 1) last = now
-    else if (i > 40) return now.eye // nothing is being drawn: he holds still
   }
   throw new Error('the camera never came to rest')
 }
