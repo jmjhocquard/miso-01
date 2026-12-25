@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { him, open, ready, until } from './helpers'
+import { asleep, him, open, ready, until } from './helpers'
 
 test('18. without WebGL the pictures stay and the page says why', async ({ page }) => {
   await page.addInitScript(() => {
@@ -53,10 +53,10 @@ test('22. nothing is drawn while he is out of sight', async ({ page }) => {
   await open(page)
   await ready(page)
   await page.locator('#plates').evaluate((e) => e.scrollIntoView({ behavior: 'instant', block: 'start' }))
-  await page.waitForTimeout(1500)
+  await asleep(page)
   const a = (await him(page)).frame
   await page.waitForTimeout(1500)
-  expect((await him(page)).frame - a).toBeLessThanOrEqual(1)
+  expect((await him(page)).frame).toBe(a)
 })
 test('23. back from a hidden tab he goes on, and the soup does not jump', async ({ page }) => {
   // the clock of the pictures, with a gap of one minute whenever the test asks for it
@@ -114,10 +114,10 @@ test('23. back from a hidden tab he goes on, and the soup does not jump', async 
 test('24. opened at a place without him, nothing is drawn; scrolled up, he is there', async ({ page }) => {
   await open(page, '#plates')
   await ready(page)
-  await page.waitForTimeout(1200)
+  await asleep(page)
   const a = (await him(page)).frame
   await page.waitForTimeout(1200)
-  expect((await him(page)).frame - a).toBeLessThanOrEqual(1)
+  expect((await him(page)).frame).toBe(a)
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
   await expect.poll(async () => (await him(page)).frame).toBeGreaterThan(a + 5)
 })

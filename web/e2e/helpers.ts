@@ -34,6 +34,10 @@ export const him = (page: Page) =>
 export const until = (page: Page, what: string, timeout = 20_000) =>
   page.waitForFunction((w) => { const h = (window as any).miso.stage.him; return new Function('h', `return ${w}`)(h) }, what, { polling: 'raf', timeout: process.env.CI ? Math.max(120_000, timeout * 5) : timeout })
 
+/** Waits until the drawing has stopped. A computer without a graphics card needs more than a second to notice that he is out of sight. */
+export const asleep = (page: Page) =>
+  page.waitForFunction(() => (window as any).miso.stage.raf === 0, null, { polling: 200, timeout: process.env.CI ? 120_000 : 15_000 })
+
 /** Where the camera is once it has come to rest. A computer that draws three pictures a second needs longer than a fast one. */
 export async function rested(page: Page) {
   let last = await him(page)
