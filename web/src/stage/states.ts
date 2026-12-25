@@ -8,6 +8,7 @@ export type Who = 'visitor' | 'story' | 'whim'
 export const MODE_OF: Record<ClipId, Mode> = {
   soak: 'rest', rock: 'rest', greet: 'attention', sink: 'interaction', 'lost-bean': 'interaction', dip: 'interaction',
   'make-room': 'displacement', closer: 'displacement', 'turn-away': 'displacement', hop: 'displacement', serve: 'presentation', startle: 'reaction',
+  wonder: 'interaction', nap: 'rest', stretch: 'interaction', groove: 'displacement', cheer: 'presentation', sulk: 'interaction',
 }
 export const RANK: Record<Mode, number> = { loading: 9, return: 8, reaction: 5, displacement: 3, presentation: 3, interaction: 3, attention: 2, rest: 0 }
 /** Seconds in which a fright cannot be interrupted. */

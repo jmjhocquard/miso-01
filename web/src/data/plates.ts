@@ -7,21 +7,20 @@ export const MATTER: PlateData[] = [
   { file: 'matter-broth.jpg', title: 'The broth.', text: 'Miso never quite settles: a slow cloud, tofu, leek, a little seaweed. It comes up when he goes down.', alt: 'Close view from his side: light on cloudy amber broth, with a cube of tofu and two leek rings, his hand on the rim.' },
   { file: 'matter-cord.jpg', title: 'The cord.', text: 'A few turns of plain cord hold the ladle. Nobody has asked what happens without it.', alt: 'Pale cord wound around the red stalk above an amber ladle with a soybean.' },
 ]
-export const MAKING: PlateData[] = [
-  { file: 'making-silhouettes.png', ratio: 2.6, title: 'Six candidates.', text: 'Judged as flat black shapes, at the size of a stamp. All of them still had legs.', alt: 'Six black silhouettes of early figures in a row, each with a curved stalk, a ladle, two arms and two legs.' },
-  { file: 'making-cage.jpg', ratio: 1, title: 'One skin.', text: 'Bulb, stalk, arms and hands are a single closed surface. 15,954 quads with the bowl and everything in it, and not one triangle.', alt: 'The figure as a clay model with its polygon lines drawn over it.' },
-  { file: 'making-bones.jpg', ratio: 1, title: 'Seventy-five bones.', text: 'And ninety-seven more that only help. The ladle hangs from eight of them like a rod with a fish on it.', alt: 'The skeleton of the figure inside a pale transparent body.' },
-  { file: 'making-poses.jpg', ratio: 1.9, title: 'Bad weather.', text: 'Arms up, wrung, startled, bent double. If the skin holds here, it holds.', alt: 'Six hard test poses of the clay model.' },
-  { file: 'making-final.jpg', ratio: 0.8, title: 'And in.', text: 'Twelve clips, 1,560 frames, each one checked for fingers in stoneware.', alt: 'The finished figure in colour.' },
+/** The box, and him beside it. */
+export const BOX: PlateData[] = [
+  { file: 'box-both.jpg', text: 'One eye, folded round the corner, so he can keep watch on two shelves.', alt: 'An olive green box with a cream lid. A huge half-closed eye is folded round its front corner, beside the word MISO 01. MISO sits next to it in his bowl and looks at it.', sizes: '100vw' },
+  { file: 'box-back.jpg', text: 'The back. He is facing the other way.', alt: 'The back of the box: MISO drawn from behind, next to the words: He is facing the other way. The side lists everything he does.' },
+  { file: 'box-open.jpg', text: 'Knock before opening.', alt: 'The box stands open, its lid leans against it. MISO sits beside it with one hand up.' },
 ]
+/** The eight that hang on the first page. The other four are in the download. */
 export const GALLERY: PlateData[] = [
   { file: 'plate-visitor.jpg', text: 'Visitor, ten past nine', alt: 'MISO turns his head and looks straight at you, eyelids low.', sizes: '(max-width: 760px) 92vw, 66vw' },
-  { file: 'plate-sunk.jpg', text: 'The water is right', alt: 'Sunk to the eyelids in his broth, one eye a little open.' },
+  { file: 'plate-sunk.jpg', text: 'The water is right', alt: 'Sunk to his lower lip in his broth, one eye a little open.' },
   { file: 'plate-back.jpg', text: 'He signs his bowls', alt: 'From behind: the red stripe down his back and the mark 01 on the bowl.' },
   { file: 'plate-garlic.jpg', text: 'Black garlic', alt: 'The black garlic edition in front of mustard yellow: dark skin, ivory half face.', sizes: '(max-width: 760px) 92vw, 60vw' },
   { file: 'plate-offer.jpg', text: 'One bean', alt: 'He leans out of the bowl and holds the ladle with the bean towards you.' },
-  { file: 'plate-white.jpg', text: 'White miso', alt: 'The white miso edition in front of terracotta: cream skin, indigo half face.' },
   { file: 'plate-startled.jpg', text: 'Something moved', alt: 'He has shot up out of the soup, the bean hangs in the air over the ladle.' },
-  { file: 'plate-bisque.jpg', text: 'Bisque, unglazed', alt: 'The bisque edition: the whole figure in tones of raw clay.', sizes: '(max-width: 760px) 92vw, 60vw' },
-  { file: 'plate-edamame.jpg', text: 'Edamame, testing the water', alt: 'The edamame edition in front of pink: green skin, dark green half face, indigo bowl, one finger in the broth.' },
+  { file: 'plate-kabocha.jpg', text: 'Kabocha, pleased with something', alt: 'The kabocha edition in front of dark blue: orange skin, green half face, cream bowl. One fist is up.', sizes: '(max-width: 760px) 92vw, 60vw' },
+  { file: 'plate-sulk.jpg', text: 'You know what you did', alt: 'He has turned his bowl away, lets his ladle hang and looks over his shoulder.' },
 ]

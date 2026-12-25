@@ -1,0 +1,40 @@
+/* The bar is the same on every page: his name, three places to go. */
+.bar { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; justify-content: space-between; height: var(--bar); padding: 0 var(--margin); pointer-events: none; view-transition-name: bar; }
+.bar > * { pointer-events: auto; }
+/* what is read scrolls away under a strip of the ground, never through the names in the bar */
+.shade { position: fixed; inset: 0 0 auto; z-index: 9; height: var(--bar); pointer-events: none; background: var(--ground); opacity: calc(0.4 + 0.6 * var(--level, 1)); transition: background-color var(--t-lid) var(--e-lid); mask-image: linear-gradient(#000 82%, transparent); -webkit-mask-image: linear-gradient(#000 82%, transparent); }
+.bar a, .bar button { display: inline-flex; align-items: center; min-height: var(--touch); text-decoration: none; }
+.bar nav, .bar ul { display: flex; gap: clamp(1.1rem, 2.2vw, 2.4rem); font-weight: 560; font-size: 1rem; }
+/* the mark under a word: the lower half of an eye */
+.bar nav a, .bar nav button, .word { position: relative; }
+.bar nav a::after, .bar nav button::after, .word::after { content: ''; position: absolute; left: -4%; width: 108%; bottom: 7px; height: 7px; background: currentColor; clip-path: ellipse(50% 100% at 46% 0); transform: scaleX(0); transform-origin: 40% 0; transition: transform var(--t-glance) var(--e-glance); }
+.bar nav a:hover::after, .bar nav button:hover::after, .bar a[aria-current]::after, .bar button[aria-pressed='true']::after, .word:hover::after, .word[aria-pressed='true']::after { transform: none; }
+.word { display: inline-flex; align-items: center; min-height: var(--touch); font-weight: 560; }
+#menu-button { display: none; }
+html:not(.js) .live, html.no3d .live, .js .nojs { display: none; }
+
+@media (max-width: 640px) {
+  .js #menu-button { display: inline-flex; z-index: 2; }
+  .js #menu {
+    position: fixed; inset: 0; z-index: 1; flex-direction: column; justify-content: center; gap: 0.2rem; padding: var(--bar) var(--margin); background: var(--type); color: var(--ground);
+    clip-path: ellipse(150% 118% at 43% 0); transform: translateY(-101%); visibility: hidden; transition: transform 620ms var(--e-lid), visibility 0s 620ms;
+  }
+  .menu #menu { transform: none; visibility: visible; transition: transform 620ms var(--e-lid), visibility 0s; }
+  .js #menu a { font: 400 clamp(2.8rem, 14vw, 4.4rem) / 1.15 var(--title); }
+  .js #menu a { width: max-content; }
+  .js #menu a::after { bottom: -6px; height: 13px; }
+  .bar .home, #menu-button { transition: color var(--t-glance) linear 160ms; }
+  .menu .bar .home { position: relative; z-index: 2; }
+  .menu .bar .home, .menu #menu-button { color: var(--ground); }
+  .bar nav { gap: 1.4rem; }
+  html:not(.js) .bar ul { gap: 0.9rem; }
+}
+
+/* From page to page the ground falls like a lid. Browsers without view transitions simply change the page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: none; }
+  ::view-transition-new(root) { animation: fall 620ms var(--e-lid) both; mix-blend-mode: normal; }
+  ::view-transition-group(bar) { z-index: 2; }
+  @keyframes fall { from { clip-path: ellipse(140% 0% at 43% 0); } to { clip-path: ellipse(170% 175% at 43% 0); } }
+}

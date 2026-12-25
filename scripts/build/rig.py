@@ -134,7 +134,7 @@ def constrain(arm):
                 if j == 'a' and f_ != 2: k2, g2 = ('oppose', -34 * s) if f_ == 3 else ('spread', (17 if f_ == 1 else -17) * -s); drive(c, 'to_min_z_rot', f'radians({g2}*a)', a=pr(h, k2)); drive(c, 'to_max_z_rot', f'radians({g2}*a)', a=pr(h, k2))
     m = 'CTRL_mouth'
     for n_ in ('lip_up', 'lip_lo', 'lip_a', 'lip_b'): copy('DEF_' + n_, 'CTRL_' + n_)
-    for n_, x, z in (('lip_up', '0', '.0045*o+.0015*m'), ('lip_lo', '0', '-.0130*o+.0010*m'), ('lip_a', '.0055*w-.0030*o', '.0050*m-.003*o'), ('lip_b', '-.0055*w+.0030*o', '.0050*m-.003*o')):
+    for n_, x, z in (('lip_up', '0', '.0045*o+.0025*o*o-.0006*m'), ('lip_lo', '0', '-.0130*o-.0130*o*o-.0022*m'), ('lip_a', '.0055*w-.0030*o+.0030*abs(m)', '.0088*m-.003*o'), ('lip_b', '-.0055*w+.0030*o-.0030*abs(m)', '.0088*m-.003*o')):
         c = con('CTRL_' + n_, 'TRANSFORM', 'CTRL_root', owner_space='LOCAL', target_space='LOCAL', map_to='LOCATION'); v = dict(o=pr(m, 'open'), m=pr(m, 'smile'), w=pr(m, 'wide'))
         for ax, e in (('x', x), ('z', z)):
             use = {k: q for k, q in v.items() if k in e.replace('max', '')}
@@ -169,8 +169,8 @@ def skin_weights(V, F):
         for f in FROOT: add(f'DEF_f{f}a_{S}', rest * fw[f][0]); add(f'DEF_f{f}b_{S}', rest * fw[f][1])
         body = body - np.where(m, arm_w, near)
         w = np.where(F['eye'] == sd, F['lid_lo'], 0); add('DEF_lid_lo_' + S, w); body = body - w; w = np.where(F['eye'] == sd, F['lid_up'], 0); a, b = np.clip(2 * w, 0, 1), np.clip(2 * w - 1, 0, 1); add('DEF_lid_mid_' + S, a - b); add('DEF_lid_up_' + S, b); body = body - a
-    sp, sn = np.maximum(F['lip_side'], 0), np.maximum(-F['lip_side'], 0); k = 1 - np.abs(F['lip_side'])
-    for nme, w in (('lip_a', sp), ('lip_b', sn), ('lip_up', F['lip_up'] * k), ('lip_lo', F['lip_lo'] * k)): add('DEF_' + nme, w); body = body - w
+    sp, sn = np.maximum(F['lip_side'], 0), np.maximum(-F['lip_side'], 0); k = 1 - F['lip_side'] ** 2; most = 1 - np.abs(F['lip_side'])                                  # full towards the corners, so that an open mouth is round and not a kite
+    for nme, w in (('lip_a', sp), ('lip_b', sn), ('lip_up', np.minimum(F['lip_up'] * k, most)), ('lip_lo', np.minimum(F['lip_lo'] * k, most))): add('DEF_' + nme, w); body = body - w
     body = np.maximum(body, 0); near_eye = {S: 1 - sstep(.074, .118, np.linalg.norm(V - EYES[sd].p, axis=1)) for S, sd in SIDES}; tot = np.maximum(sum(near_eye.values()), 1)
     for S in near_eye: add('DEF_socket_' + S, body * chain[:, 0] * near_eye[S] / tot)                       # the socket does not squash, so the ball never meets the skin
     stem = np.where(bulb, 1 - sstep(.086, .150, s), 0); add('DEF_bowl', body * chain[:, 0] * stem); add('DEF_bulb', body * chain[:, 0] * (1 - stem) * (1 - sum(near_eye.values()) / tot))      # the stem stands on the floor of the bowl

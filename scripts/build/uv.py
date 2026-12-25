@@ -49,7 +49,7 @@ def seam_props(ob):
     me = ob.data; bm = bmesh.new(); bm.from_mesh(me); n = ob.name; V = [v.co.copy() for v in bm.verts]
     c = props.LC if n == 'ladle' else (0, 0, 0)
     if n in ('bowl', 'ladle'):
-        R = np.array([np.array(v) for v in V]); Q = R if n == 'bowl' else ((R - props.LC) @ props.rot('Y', props.LTILT)) / props.LS; r = np.hypot(Q[:, 0], Q[:, 1]); az = np.degrees(np.arctan2(Q[:, 0], -Q[:, 1])); back = np.abs(np.abs(az) - 180) < .5; rings = [k for k, (a, z) in enumerate(props.SEC)]; cut = [(r, z) for k in ((.050, .0405), (.1265, .0015), (.3040, props.RIM), (.0500, .0676)) for r, z in [min(props.LSEC if n == 'ladle' else props.SEC, key=lambda q: abs(q[0] - k[0]) + abs(q[1] - k[1]))]]
+        R = np.array([np.array(v) for v in V]); Q = R if n == 'bowl' else ((R - props.LC) @ props.rot('Y', props.LTILT)) / props.LS; r = np.hypot(Q[:, 0], Q[:, 1]); az = np.degrees(np.arctan2(Q[:, 0], -Q[:, 1])); back = np.abs(np.abs(az) - 180) < .5; rings = [k for k, (a, z) in enumerate(props.SEC)]; cut = [(r, z) for k in (((.0750, .0345), (.2845, props.LRIM), (.0620, .0540)) if n == 'ladle' else ((.050, .0405), (.1265, .0015), (.3192, props.RIM), (.0500, .0676))) for r, z in [min(props.LSEC if n == 'ladle' else props.SEC, key=lambda q: abs(q[0] - k[0]) + abs(q[1] - k[1]))]]
         for e in bm.edges:
             a, b = (v.index for v in e.verts); e.seam = bool(back[a] and back[b] and min(r[a], r[b]) > .046) or any(abs(r[a] - x) < 6e-4 and abs(r[b] - x) < 6e-4 and (abs(Q[a, 2] - z) < 4e-3 or z < .01) and (abs(Q[b, 2] - z) < 4e-3 or z < .01) for x, z in cut)
         bm.to_mesh(me)

@@ -11,7 +11,7 @@ A = np.array; TAU = 2 * math.pi; unit = lambda v: v / np.linalg.norm(v, axis=-1,
 # ------------------------------------------------------------------ the form
 BROTH = .247
 LINE = [(0, 0, .07), (0, 0, .24), (-.0004, .0001, .34), (-.0026, .0006, .440), (-.0072, .0017, .530), (-.0140, .0033, .610), (-.0208, .0046, .680), (-.0235, .0047, .745), (-.0110, .0010, .813), (.024, -.006, .876), (.080, -.016, .916), (.140, -.026, .918), (.192, -.036, .882), (.222, -.043, .824), (.230, -.046, .764)]
-PROF = [(.0785, 0), (.0787, .045), (.0800, .0800), (.0860, .0860), (.0980, .0735), (.1150, .0665), (.1330, .0755), (.1480, .1040), (.1600, .1370), (.1820, .1740), (.215, .200), (.260, .2170), (.310, .2300), (.360, .2378), (.412, .2415), (.462, .2400), (.506, .2270), (.545, .1980), (.580, .1610), (.614, .1235), (.650, .0905), (.690, .0660), (.738, .0478), (.800, .0355), (.870, .0275), (.950, .0222), (1.030, .0187), (1.110, .0164), (1.180, .0150), (1.250, .0143)]
+PROF = [(.0785, 0), (.0787, .045), (.0800, .0800), (.0860, .0860), (.0980, .0735), (.1150, .0665), (.1330, .0730), (.1480, .0900), (.1600, .1090), (.1820, .1360), (.215, .1630), (.260, .1880), (.310, .2125), (.360, .2310), (.412, .2425), (.462, .2400), (.506, .2270), (.545, .1980), (.580, .1610), (.614, .1235), (.650, .0905), (.690, .0660), (.738, .0478), (.800, .0355), (.870, .0275), (.950, .0222), (1.030, .0187), (1.110, .0164), (1.180, .0150), (1.250, .0143)]
 GROOVES = (-46.7, 46.7, 113.3, -113.3, 180.0)
 _c = catmull([(*p, 0) for p in LINE], 40)[:, :3]; _l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(_c, axis=0), axis=1))] + .07     # s equals z while the line is straight
 def _frames():
@@ -88,9 +88,11 @@ def eye_patch(c, ring, e):
 def mouth_patch(c, ring, a, u):
     n = len(ring); p = surf(A(a), A(u)); nn = normal(A(a), A(u)); x = unit(np.cross([0, 0, 1.], nn)); y = np.cross(nn, x); ph = TAU * np.arange(n) / n; P0 = A([c.v[i] for i in ring]); a0, b0 = (P0 - p) @ x, (P0 - p) @ y
     e = Eye.__new__(Eye); e.a, e.u, e.p, e.n, e.x, e.y = a, u, p, nn, x, y; ca, sa = np.cos(ph), np.sin(ph); W = .0265; line = lambda q: -.0010 * q / W; up, lo = (sa > 1e-6) * 1., (sa < -1e-6) * 1.; prev = ring; mid = np.abs(sa) ** .6
-    for t, off, dep in ((.45, None, 0), (.80, None, 0), (1, .0030, .0006), (1, .0009, -.0002), (1, .0006, -.0040), (1, .0060, -.0110), (1, .0060, -.0200)):
-        if off is None: ta, tb = W * 1.12 * ca, line(W * ca) + .0062 * sa; aa, bb = a0 + (ta - a0) * t, b0 + (tb - b0) * t; Pn = e.on(aa, bb); f = float(sstep(.3, 1, t)) * .75
-        else: aa, bb = W * ca * (1 if dep > -.01 else .8), line(W * ca) + off * np.sign(sa) * np.abs(sa) ** .7; Pn = e.on(aa, bb) + nn * dep; f = 1.
+    lips = {.45: (.0002, -.0007, -.0003), .80: (.0012, .0013, -.0014), .0030: (.0022, .0026, -.0008), .0009: (.0011, .0015, -.0010)}                 # height above the skin over the line, under it and at the corners: two soft lips, a crease under the lower one, a dimple at each end
+    for t, off, dep in ((.45, None, 0), (.80, None, 0), (1, .0030, 0), (1, .0009, 0), (1, .0006, -.0030), (1, .0060, -.0110), (1, .0060, -.0200)):
+        h = lips.get(t if off is None else off if dep == 0 else None); h = 0. if h is None else (h[0] * up + h[1] * lo) * mid + h[2] * (1 - mid)
+        if off is None: ta, tb = W * 1.12 * ca, line(W * ca) + .0062 * sa; aa, bb = a0 + (ta - a0) * t, b0 + (tb - b0) * t; Pn = e.on(aa, bb) + nn * A(h)[..., None]; f = float(sstep(.3, 1, t)) * .75
+        else: aa, bb = W * ca * (1.04 if off == .0030 else 1 if dep > -.01 else .8), line(W * ca) + off * np.sign(sa) * np.abs(sa) ** .7; Pn = e.on(aa, bb) + nn * (dep + A(h)[..., None]); f = 1.
         new = c.add(Pn, lip_up=up * mid * f, lip_lo=lo * mid * f, lip_side=ca * np.abs(ca) * f, mouth=float(dep < -.001), lipline=float(off == .0009)); c.band(prev, new); prev = new
     c.cap(np.roll(prev, 2), 4, lip_up=0., lip_lo=.3, mouth=1.)
 

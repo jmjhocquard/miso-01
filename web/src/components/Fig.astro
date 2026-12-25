@@ -1,0 +1,13 @@
+---
+import { Picture } from 'astro:assets'
+/** A picture of the page about his making. then: a working picture as it was. now: a breakdown made from the finished scene. */
+interface Props { file: string; alt: string; text?: string; kind?: 'then' | 'now'; sizes?: string; class?: string; bare?: boolean }
+const { file, alt, text, kind, sizes = '(max-width: 760px) 92vw, 58vw', class: cls, bare = false } = Astro.props
+const all = import.meta.glob<{ default: ImageMetadata }>(['../assets/process/*.{png,jpg}', '../assets/plates/*.jpg'], { eager: true })
+const src = (all[`../assets/process/${file}`] ?? all[`../assets/plates/${file}`])?.default
+if (!src) throw new Error(`Missing picture ${file}`)
+---
+<figure class:list={['plate', cls, { bare }]}>
+  <div class="frame" {...(cls?.includes('pans') ? { tabindex: 0, role: 'region', 'aria-label': alt.split(':')[0] } : {})}><Picture src={src} alt={alt} formats={['avif', 'webp']} widths={[480, 800, 1200, 1800, 2400].filter((w) => w <= src.width)} sizes={sizes} quality={file.endsWith('.png') ? 80 : 70} loading="lazy" decoding="async" /></div>
+  {(text || kind) && <figcaption>{kind && <b>{kind === 'then' ? 'Working picture.' : 'Taken apart later.'}</b>} {text}</figcaption>}
+</figure>

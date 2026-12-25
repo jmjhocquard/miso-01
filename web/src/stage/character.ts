@@ -6,13 +6,17 @@ import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { CLIPS, clipOf, FPS, type ClipId } from '../data/clips'
 import { TONES, type Edition, type Tone } from '../data/editions'
 import { Bones } from './bones'
-import { BALLS, COATS, makeCoat, type Colours, type Maps, type Shared } from './coat'
+import { BALLS, COATS, FINISHES, makeCoat, type Colours, type FinishId, type Maps, type Shared } from './coat'
 import { Weights } from './mixer'
 import { FORM } from './slosh'
 import { HITS, Soup } from './soup'
 import { Behaviour, type Who } from './states'
+import { Puppet, type Sheet, type Values } from './strings'
+import { Trails } from './trails'
 
-export type Look = 'finished' | 'clay' | 'mesh' | 'bones'
+export type Look = 'finished' | 'clay' | 'mesh' | 'normals' | 'bones' | 'part' | 'layout' | 'shares' | 'edge' | 'trails'
+/** What each look shows instead of the lit surface, see uView in coat.ts. */
+const VIEW: Partial<Record<Look, number>> = { normals: 1, layout: 2, shares: 3, edge: 4 }
 const colour = (hex: string) => new Color().setStyle(hex, SRGBColorSpace)
 
 export class Character {
@@ -26,6 +30,11 @@ export class Character {
   /** How far the left lid is closed, 0..1, for the eye in the wordmark. */
   lid = 0
   speed = 1
+  /** Plays the running clip again and again instead of going back to the bath. */
+  loop = false
+  /** The strings of the pose lab. While they are held, no clip touches him. */
+  puppet: Puppet | null = null
+  posing = false
   private mixer: AnimationMixer
   private actions = new Map<ClipId, AnimationAction>()
   private weights = new Weights<ClipId>('soak')
@@ -48,6 +57,10 @@ export class Character {
   private lidRest: Quaternion
   private skeleton: Bones | null = null
   private wires: Material | null = null
+  private trails: Trails | null = null
+  private coats = new Map<string, Material>()
+  private glints: SkinnedMesh[] = []
+  private studying = 0
 
   constructor(gltf: GLTF, maps: Maps, edition: Edition, private shared: Shared) {
     this.colours = Object.fromEntries(TONES.map((t) => [t, { value: colour(edition[t]) }])) as Colours
@@ -66,6 +79,7 @@ export class Character {
       if (!made.has(name)) made.set(name, makeCoat(name, maps, this.colours, shared))
       return made.get(name)!
     }
+    this.coats = made
     const model = gltf.scene
     model.traverse((o: Object3D) => {
       if (o instanceof Bone) this.bones.set(o.name, o)
@@ -76,6 +90,7 @@ export class Character {
       o.frustumCulled = false
       o.castShadow = o.material !== glint
       o.receiveShadow = o.castShadow
+      if (o.material === glint) this.glints.push(o)
       this.parts.push(o)
     })
     this.group.add(model)
@@ -102,6 +117,11 @@ export class Character {
       // a clip that is being faded out can still reach its end: that is nobody's business any more
       if (this.current === 'soak' || e.action !== this.actions.get(this.current)) return
       const done = this.current
+      if (this.loop && !this.mind.wish) {
+        this.mind.put(done)
+        this.enter(done, 0)
+        return this.onEnd?.(done)
+      }
       // every clip ends on the first frame of the bath, so the next one can take over without a fade
       const next = this.mind.free()
       this.enter(next.do === 'play' ? next.clip : 'soak', 0)
@@ -127,6 +147,10 @@ export class Character {
       else a.setEffectiveWeight(w)
     }
   }
+  /** Weights of the clips that count at this moment. Their sum is always 1. */
+  get mix(): [ClipId, number][] {
+    return this.weights.active.map((k) => [k, this.weights.of(k)])
+  }
   get playing(): ClipId {
     return this.current
   }
@@ -141,6 +165,7 @@ export class Character {
   /** Asks him for something. What he makes of it is decided in states.ts. cut puts him there at once, for stills. */
   play(id: ClipId, cut = false, who: Who = 'visitor') {
     this.bored = 0
+    if (this.posing) this.release()
     if (cut) {
       this.mind.put(id)
       this.trip = 0
@@ -204,6 +229,68 @@ export class Character {
     this.after(0)
   }
 
+  /** Hands him over to the strings. The clips are stopped, all of them, so nothing pulls from two sides. */
+  hold(sheet: Sheet, values?: Values) {
+    this.puppet ??= new Puppet(this.bones, sheet)
+    if (!this.posing) {
+      this.play('soak', true)
+      this.mixer.stopAllAction()
+      this.posing = true
+      this.puppet.strike({}, true)
+    }
+    if (values) this.puppet.strike(values)
+    this.pose(0)
+  }
+  /** Back to the clips, from his resting pose. */
+  private release() {
+    this.posing = false
+    this.puppet!.strike({}, true)
+    this.weights = new Weights<ClipId>('soak')
+    this.current = 'soak'
+    this.mind.put('soak')
+    this.actions.get('soak')!.reset().setEffectiveWeight(1).play()
+    this.mixer.update(0)
+    this.keepEyes()
+    this.soup.cut()
+    this.after(0)
+  }
+  /** One step of the strings. Returns true while one of them moves or the soup does. */
+  pose(dt: number): boolean {
+    const p = this.puppet!
+    const busy = p.step(dt)
+    p.write()
+    if (busy) this.calm = 2.5
+    this.calm = Math.max(0, this.calm - dt)
+    this.after(dt)
+    return busy || this.calm > 0
+  }
+  private calm = 0
+
+  /** Another material on everything that is solid. */
+  finish(id: FinishId, cut = false) {
+    const f = FINISHES.find((x) => x.id === id)!
+    if (f.study) {
+      this.shared.uFinish.value.set(f.rough, f.gloss, f.metal, f.thin)
+      this.shared.uStudy.value.y = f.grain
+    }
+    this.studying = f.study
+    if (cut) this.shared.uStudy.value.x = f.study
+  }
+  /** Lets a new finish spread. Returns true while it does. */
+  spreading(dt: number) {
+    const v = this.shared.uStudy.value
+    if (v.x === this.studying) return false
+    v.x = Math.abs(v.x - this.studying) < 0.004 ? this.studying : v.x + (this.studying - v.x) * (1 - Math.exp(-dt * 7))
+    return true
+  }
+  /** Shows one material as it is and everything else as clay. Null brings all of them back. */
+  only(name: string | null) {
+    for (const [k, m] of this.coats) m.userData.bare.value = name && k !== name ? 1 : 0
+  }
+  get materials() {
+    return [...this.coats.keys()]
+  }
+
   paint(e: Edition, cut = false) {
     for (const t of TONES) this.goal[t].copy(colour(e[t]))
     if (cut) for (const t of TONES) this.colours[t].value.copy(this.goal[t])
@@ -216,7 +303,11 @@ export class Character {
   }
 
   wear(look: Look) {
-    this.shared.uClay.value = look === 'finished' ? 0 : 1
+    const plain = look === 'finished' || look === 'part' || look === 'trails'
+    this.shared.uClay.value = plain ? 0 : 1
+    this.shared.uView.value = VIEW[look] ?? 0
+    for (const g of this.glints) g.visible = look === 'finished' || look === 'trails'
+    if (look !== 'part') this.only(null)
     if (look === 'mesh') this.wires ??= new MeshBasicMaterial({ wireframe: true, color: '#1d1512', transparent: true, opacity: 0.32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })
     for (const p of this.parts) {
       const ghost = p.userData.wire as SkinnedMesh | undefined
@@ -236,6 +327,14 @@ export class Character {
     if (this.skeleton) {
       this.skeleton.visible = look === 'bones'
       this.skeleton.update()
+    }
+    if (look === 'trails' && !this.trails) {
+      this.trails = new Trails(this.bones, this.group)
+      this.group.parent?.add(this.trails.lines)
+    }
+    if (this.trails) {
+      this.trails.lines.visible = look === 'trails'
+      this.trails.clear()
     }
   }
 
@@ -296,11 +395,11 @@ export class Character {
 
   private after(dt: number) {
     const g = this.gaze
-    const still = this.current === 'soak'
+    const still = this.current === 'soak' && !this.posing
     const k = 1 - Math.exp(-dt * 7)
     g.x += ((still ? g.toX : 0) - g.x) * k
     g.y += ((still ? g.toY : 0) - g.y) * k
-    if (Math.abs(g.x) + Math.abs(g.y) > 1e-4) {
+    if (!this.posing && Math.abs(g.x) + Math.abs(g.y) > 1e-4) {
       for (const { bone } of this.eyes) {
         bone.parent!.getWorldQuaternion(q1)
         q2.setFromAxisAngle(UP, g.x * 0.17)
@@ -314,6 +413,7 @@ export class Character {
     this.group.updateMatrixWorld(true)
     this.soup.update(dt)
     this.skeleton?.update()
+    this.trails?.update(dt)
     BALLS.forEach((b, i) => {
       v1.set(b.at[0], b.at[2], -b.at[1]).applyMatrix4(m1.multiplyMatrices(this.bones.get(b.bone)!.matrixWorld, this.rest.get(b.bone)!))
       this.shared.uBall.value[i].set(v1.x, v1.y, v1.z, b.r)
@@ -323,6 +423,7 @@ export class Character {
   dispose() {
     this.mixer.stopAllAction()
     this.skeleton?.dispose()
+    this.trails?.dispose()
     for (const p of this.parts) {
       p.geometry.dispose()
       p.skeleton.dispose()
@@ -332,7 +433,7 @@ export class Character {
   }
 }
 /** Seconds of quiet, and what comes then. */
-const WHIMS: [number, ClipId][] = [[26, 'rock'], [48, 'dip'], [60, 'lost-bean']]
+const WHIMS: [number, ClipId][] = [[26, 'rock'], [40, 'wonder'], [48, 'dip'], [55, 'nap'], [9, 'stretch'], [60, 'lost-bean'], [50, 'groove']]
 const UP = new Vector3(0, 1, 0)
 const ACROSS = new Vector3(1, 0, 0)
 const q1 = new Quaternion()

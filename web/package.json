@@ -1,12 +1,12 @@
 {
   "name": "miso-01-site",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
-  "description": "MISO / 01, an original character in a bowl: story, studio and downloads",
+  "description": "MISO / 01, an original character in a bowl: his page, his playground and how he was made",
   "scripts": {
     "dev": "astro dev --port 4321 --strictPort",
-    "build": "astro check && node tools/licences.mjs && astro build",
+    "build": "node tools/facts.mjs && node tools/licences.mjs && astro check && astro build",
     "preview": "astro preview --port 4173",
     "test:unit": "vitest run",
     "test:e2e": "playwright test"

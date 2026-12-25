@@ -1,4 +1,4 @@
-import { Color, Matrix4, MeshPhysicalMaterial, Vector3, Vector4, type Texture, type WebGLProgramParametersWithUniforms } from 'three'
+import { Color, Matrix4, MeshPhysicalMaterial, Vector2, Vector3, Vector4, type Texture, type WebGLProgramParametersWithUniforms } from 'three'
 import { TONES, type Tone } from '../data/editions'
 import { FORM } from './slosh'
 
@@ -25,6 +25,12 @@ export interface Shared {
   /** 1 takes the paint off and leaves clay. */
   uClay: { value: number }
   uTime: { value: number }
+  /** A study in another material: how rough, how glossy, how metallic, how much light passes through. */
+  uFinish: { value: Vector4 }
+  /** How far the study has taken over from the glaze, and how strong the fine grain is. */
+  uStudy: { value: Vector2 }
+  /** What is shown instead of the lit surface: 0 nothing, 1 normals, 2 layout, 3 shares, 4 edge of the glaze. */
+  uView: { value: number }
   /** How the bowl has moved from its rest pose, in the space of the figure. */
   uBowl: { value: Matrix4 }
   /** Middle of his body at the surface of the broth, and its size against rest. */
@@ -36,6 +42,7 @@ export interface Shared {
 }
 export const makeShared = (): Shared => ({
   uBall: { value: BALLS.map(() => new Vector4(0, -9, 0, 0)) }, uFlat: { value: 0 }, uFlatColour: { value: new Color('#0e1a18') }, uClay: { value: 0 }, uTime: { value: 0 },
+  uFinish: { value: new Vector4(0.4, 0.5, 0, 0) }, uStudy: { value: new Vector2(0, 1) }, uView: { value: 0 },
   uBowl: { value: new Matrix4() }, uBody: { value: new Vector3(0, 0, 1) }, uWave: { value: new Float32Array(12) }, uDrop: { value: [0, 1, 2, 3].map(() => new Vector4()) },
 })
 
@@ -72,12 +79,27 @@ export const COATS: Record<string, Coat> = {
   pupil: { base: 'ink', rough: 0.4, specular: 0, self: parts(0), soft: 0, kind: 'eye' },
 }
 
+/** Material studies. They replace glaze and skin on everything that is solid; eyes and soup stay what they are. */
+export const FINISHES = [
+  { id: 'glaze', name: 'Glazed', remark: 'The original: porous skin, dipped glaze, bare clay at the foot.', rough: 0.4, gloss: 0.5, metal: 0, thin: 0, grain: 1, study: 0 },
+  { id: 'matte', name: 'Matte vinyl', remark: 'One even, dry surface. The form has to do the work.', rough: 0.74, gloss: 0, metal: 0, thin: 0.12, grain: 0.4, study: 1 },
+  { id: 'gloss', name: 'Gloss vinyl', remark: 'Fresh from the mould and polished with a sleeve.', rough: 0.3, gloss: 1, metal: 0, thin: 0.12, grain: 0, study: 1 },
+  { id: 'soft', name: 'Soft touch', remark: 'Rubber paint. It takes fingerprints and keeps them.', rough: 0.95, gloss: 0, metal: 0, thin: 0.3, grain: 4, study: 1 },
+  { id: 'resin', name: 'Translucent', remark: 'Milky resin. Light goes in and takes its time.', rough: 0.2, gloss: 0.9, metal: 0, thin: 1, grain: 0, study: 1 },
+  { id: 'metal', name: 'Metal', remark: 'Anodised. He finds it cold.', rough: 0.36, gloss: 0.25, metal: 0.72, thin: 0, grain: 0.3, study: 1 },
+] as const
+export type FinishId = (typeof FINISHES)[number]['id']
+/** Coats that take part in a study. */
+const SOLID = new Set(['skin', 'bowl', 'ladle', 'stub', 'pod', 'bean', 'lash'])
+
 export interface Maps { mark: Texture; tone: Texture; props: Texture }
 
 const HEAD = /* glsl */ `
 uniform vec4 uBall[ ${N} ];
 uniform int uSelf;
-uniform float uFlat, uClay, uTime, uSoft;
+uniform float uFlat, uClay, uTime, uSoft, uBare, uView;
+uniform vec4 uFinish;
+uniform vec2 uStudy;
 uniform vec3 uFlatColour;
 varying vec3 vWorld;
 varying vec2 vPrint;
@@ -145,10 +167,14 @@ export function makeCoat(name: string, maps: Maps, colours: Colours, shared: Sha
   const skin = c.kind === 'skin'
   const broth = c.kind === 'broth'
   const inBowl = broth || c.kind === 'glaze'
-  const m = new MeshPhysicalMaterial({ roughness: c.rough, clearcoat: c.gloss ?? 0, clearcoatRoughness: 0.1, specularIntensity: c.specular ?? 1, ior: broth ? 1.34 : 1.5 })
+  const solid = SOLID.has(name)
+  const gloss = (c.gloss ?? 0).toFixed(3)
+  const m = new MeshPhysicalMaterial({ roughness: c.rough, clearcoat: solid ? 1 : (c.gloss ?? 0), clearcoatRoughness: 0.1, specularIntensity: c.specular ?? 1, ior: broth ? 1.34 : 1.5 })
   m.name = name
+  /** 1 takes the paint off this part alone. */
+  m.userData.bare = { value: 0 }
   m.onBeforeCompile = (s: WebGLProgramParametersWithUniforms) => {
-    Object.assign(s.uniforms, shared, { uSelf: { value: c.self }, uSoft: { value: c.soft }, uSheet: { value: skin ? maps.tone : maps.props }, uMark: { value: maps.mark } })
+    Object.assign(s.uniforms, shared, { uBare: m.userData.bare, uSelf: { value: c.self }, uSoft: { value: c.soft }, uSheet: { value: skin ? maps.tone : maps.props }, uMark: { value: maps.mark } })
     for (const t of TONES) s.uniforms['c_' + t] = colours[t]
     const tones = skin ? (['body', 'warm', 'mark', 'mark_thin', 'lacquer', 'ink', 'mouth'] as Tone[]) : ([c.base, c.first, c.second].filter(Boolean) as Tone[])
     s.vertexShader = s.vertexShader
@@ -201,13 +227,18 @@ export function makeCoat(name: string, maps: Maps, colours: Colours, shared: Sha
         ${name === 'iris' ? 'share.b = 1.0;' : ''}
         float layered = roughness, relief = 0.0, glossy = 1.0;
         ${broth ? liquid : paint}
-        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.62, 0.585, 0.54 ), uClay );
-        layered = mix( layered, 0.62, uClay );`)
+        float bare = max( uClay, uBare );
+        ${solid ? `float study = uStudy.x * ( 1.0 - bare );
+        layered = mix( layered, uFinish.x, study );
+        diffuseColor.rgb = mix( diffuseColor.rgb, pow( diffuseColor.rgb, vec3( 1.7, 1.5, 1.4 ) ), study * uFinish.w );` : ''}
+        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.62, 0.585, 0.54 ), bare );
+        layered = mix( layered, 0.62, bare );`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = layered;')
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>${solid ? '\nmetalnessFactor = uFinish.z * study;' : ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        relief *= 1.0 - uClay;
+        relief *= 1.0 - bare;
         ${skin ? '// seen from afar the bead is smaller than a pixel: its slope would only sparkle\nrelief *= 1.0 - smoothstep( 0.0007, 0.0022, fwidth( ( texture2D( uMark, vPrint ).r - 0.5 ) * 0.048 ) );' : ''}
-        ${c.grain ? `relief += ${(0.0001 * c.grain).toFixed(6)} * grain( vPrint * 620.0 );` : ''}
+        ${c.grain ? `relief += ${(0.0001 * c.grain).toFixed(6)} * grain( vPrint * 620.0 )${solid ? ' * mix( 1.0, uStudy.y, uStudy.x )' : ''};` : ''}
         ${skin || c.grain || c.kind === 'glaze' ? 'normal = bumped( normal, - vViewPosition, relief );' : ''}
         ${broth ? `{
           // small rings where something touched it; the large waves are in the form itself
@@ -220,7 +251,8 @@ export function makeCoat(name: string, maps: Maps, colours: Colours, shared: Sha
           normal = normalize( normal - ( viewMatrix * vec4( turned * vec3( lean.x, 0.0, - lean.y ), 0.0 ) ).xyz );
         }` : ''}`)
       .replace('#include <clearcoat_normal_fragment_maps>', '#include <clearcoat_normal_fragment_maps>\n#ifdef USE_CLEARCOAT\nclearcoatNormal = normal;\n#endif')
-      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= glossy * ( 1.0 - uClay );\n#endif`)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\n${solid ? `material.clearcoat = mix( ${gloss} * glossy, uFinish.y, study );` : 'material.clearcoat *= glossy;'}
+material.clearcoat *= 1.0 - bare;\n#endif`)
       // light goes a little way in and comes out past the terminator, the red part furthest
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
         void RE_Direct_Soft( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
@@ -231,6 +263,9 @@ export function makeCoat(name: string, maps: Maps, colours: Colours, shared: Sha
           vec3 w = vec3( 0.36, 0.20, 0.12 ) * uSoft;
           vec3 wrapped = saturate( ( vec3( nl ) + w ) / ( ( 1.0 + w ) * ( 1.0 + w ) ) );
           reflectedLight.directDiffuse += max( wrapped - saturate( nl ), 0.0 ) * directLight.color * BRDF_Lambert( material.diffuseContribution );
+          ${solid ? `// a thin, milky body: the lamp behind him shows through, most where the eye looks along the surface
+          float through = uFinish.w * uStudy.x * ( 1.0 - max( uClay, uBare ) );
+          reflectedLight.directDiffuse += through * directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( 0.95 * saturate( 0.5 - 0.5 * nl ) + 0.8 * pow( saturate( - dot( geometryViewDir, directLight.direction ) ), 3.0 ) + 0.55 * pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 3.0 ) );` : ''}
         }
         #undef RE_Direct
         #define RE_Direct RE_Direct_Soft`)
@@ -244,7 +279,15 @@ export function makeCoat(name: string, maps: Maps, colours: Colours, shared: Sha
         clearcoatSpecularIndirect *= computeSpecularOcclusion( dotNV, open, 0.1 );
         #endif
       }`)
-      .replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\ngl_FragColor.rgb = mix( gl_FragColor.rgb, uFlatColour, uFlat );')
+      .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
+        if ( uView > 0.5 ) {
+          vec3 seen = inverseTransformDirection( normal, viewMatrix ) * 0.5 + 0.5;
+          if ( uView > 1.5 ) { vec2 q = floor( vPrint * 32.0 ); float odd = mod( q.x + q.y, 2.0 ); seen = mix( vec3( vPrint, 0.45 ), vec3( 0.96 ), 0.16 + 0.42 * odd ); }
+          if ( uView > 2.5 ) { vec3 q = texture2D( uSheet, vPrint ).rgb; seen = mix( mix( vec3( 0.93, 0.89, 0.8 ), vec3( 0.87, 0.24, 0.1 ), q.r ), vec3( 0.13, 0.52, 0.5 ), q.g ) * ( 0.3 + 0.7 * q.b ); }
+          if ( uView > 3.5 ) seen = ${skin ? 'vec3( texture2D( uMark, vPrint ).r )' : 'vec3( 0.18 )'};
+          gl_FragColor.rgb = seen;
+        }
+        gl_FragColor.rgb = mix( gl_FragColor.rgb, uFlatColour, uFlat );`)
   }
   m.customProgramCacheKey = () => name
   return m

@@ -22,7 +22,7 @@ Open the `.blend` in Blender 5.3, select `MISO_rig` and switch to Pose Mode. `L`
 
 ## What to know before you pose him
 
-- **He is a bulb in a rigid bowl.** Nothing bends the bowl and nothing passes through it. At rest his stem stands on the floor of the bowl. He can rise by about .10 and sink by about .06 (1 is his height, 18.1 cm).
+- **He is a bulb in a rigid bowl.** Nothing bends the bowl and nothing passes through it. At rest his stem stands on the floor of the bowl. He can rise by about .10 and sink by about .06 (one unit is 18.1 cm; at rest he is 17 cm tall, ladle included).
 - **A hand on the rim is already closed.** More curl drives the fingertips through the wall. Bend the fingers further only while the hand is in the air.
 - **When he turns, the hand has to walk.** Hand and rim stay together, the shoulder goes with the body. Beyond about 20 degrees the straight way from one to the other leads through his belly: move the hand along the rim. `arms.py` works out how far.
 - **His left elbow hangs.** At rest the forearm lies low, so the shoulder does not look like a handle. It rises by itself where a movement needs the room (`HANG` in `arms.py`).
@@ -31,7 +31,7 @@ Open the `.blend` in Blender 5.3, select `MISO_rig` and switch to Pose Mode. `L`
 
 ## Clips
 
-Twelve actions, 24 frames per second. Each begins and ends in the same pose, so any clip can follow any other.
+Eighteen actions, 24 frames per second, 99.5 seconds together. Each begins and ends in the same pose, so any clip can follow any other.
 
 | Clip | Frames | |
 |---|---|---|
@@ -47,3 +47,13 @@ Twelve actions, 24 frames per second. Each begins and ends in the same pose, so 
 | TurnAway | 144 | Turns his back, for a while |
 | Serve | 120 | Offers the bean |
 | LostBean | 120 | Loses it, catches it, tosses it back |
+| Wonder | 132 | Something moved in the soup. It was him |
+| Nap | 192 | Nods off, wakes up, denies it |
+| Stretch | 120 | One arm up, and a yawn |
+| Groove | 120 | Rocks the bowl to music nobody else hears |
+| Cheer | 96 | One hand and the ladle up, then notices you |
+| Sulk | 168 | Turns his bowl away, lets everything hang, looks over his shoulder |
+
+## The strings of the pose lab
+
+The playground poses him with 27 strings. They are not a second rig: each string is one control of this one, moved through its range in Blender in a few steps, and the way of every bone was written down (`strings.py`). The page plays these ways back one after the other. The five movements of the body share the room between him and the rim, so more of one leaves less for the others. `strings_check.py` pulled every string to both ends, mixed the fourteen that move bowl, body and hands 3,600 times at random, and measured arms against bowl and body with the same limits as the clips. There are no morph targets; faces are made by lids, eyeballs and four bones in the lips.

@@ -1,0 +1,183 @@
+---
+import { Picture } from 'astro:assets'
+import Page from '../../layouts/Page.astro'
+import Fig from '../../components/Fig.astro'
+import Compare from '../../components/Compare.astro'
+import Curves from '../../components/Curves.astro'
+import section from '../../assets/process/section.svg?raw'
+import facts from '../../data/facts.json'
+import box from '../../data/box.json'
+import '../../styles/process.css'
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+const repo = 'https://github.com/jmjhocquard/miso-01'
+const n = (x: number) => x.toLocaleString('en-GB')
+const mb = (x: number) => `${(x / 1e6).toFixed(2)} MB`
+const all = import.meta.glob<{ default: ImageMetadata }>('../../assets/process/*.jpg', { eager: true })
+const pic = (f: string) => all[`../../assets/process/${f}`].default
+const LAYERS = [
+  { id: 'finished', name: 'Finished', text: 'Glaze, porcelain, soup and five lamps.' },
+  { id: 'clay', name: 'Clay', text: 'The same scene without a drop of paint. If it is not good here, colour will not help.' },
+  { id: 'cage', name: 'Cage', text: '3,968 faces make his skin, and every one of them has four corners.' },
+  { id: 'weights', name: 'Pull', text: 'Each bone that pulls on his skin has its own colour. Where colours blend, bones share.' },
+  { id: 'bones', name: 'Bones', text: `${facts.joints} bones go into the file. Most of them live in his hands and his face.` },
+]
+const chapters = ['Concept', 'Shape', 'Sculpting', 'Topology', 'Layout', 'Matter', 'Rigging', 'Animation', 'Light', 'Box', 'Web', 'Result']
+const slug = (s: string) => s.toLowerCase()
+---
+<Page page="process" ground="#efe6d2" type="#20140f" title="How he got into the bowl. MISO / 01" description="The making of MISO / 01 in twelve chapters: thirteen silhouettes, legs that had to go, one skin of 3,968 quads, seventy-five bones, eighteen animations, a box he just fits into, and a model of three megabytes.">
+  <a class="skip" href="#concept" slot="before">Skip to the first chapter</a>
+  <main id="main" class="process">
+    <header class="top">
+      <div class="words">
+        <h1>How he got into the bowl</h1>
+        <p class="lead">With several wrong turns. The best ones are here.</p>
+        <div class="layers-pick" role="radiogroup" aria-label="Layer">{LAYERS.map((l, i) => <label><input type="radio" name="layer" value={l.id} data-text={l.text} checked={i === 0} /><span>{l.name}</span></label>)}</div>
+        <p id="layer-text" aria-live="polite">{LAYERS[0].text}</p>
+      </div>
+      <div class="layers" id="layers">
+        {LAYERS.map((l, i) => <Picture src={pic(`${l.id}.jpg`)} alt={i === 0 ? 'MISO from the front left, finished.' : `The same view: ${l.name.toLowerCase()}.`} class:list={['layer', { on: i === 0 }]} data-layer={l.id} formats={['avif', 'webp']} widths={[640, 1000, 1440]} sizes="(max-aspect-ratio: 1/1) 100vw, 60vw" quality={72} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />)}
+      </div>
+      <nav class="index" aria-label="Chapters"><ol>{chapters.map((c, i) => <li><a href={`#${slug(c)}`}><span>{i + 1}</span> {c}</a></li>)}</ol></nav>
+    </header>
+
+    <section class="chapter" id="concept">
+      <h2><span>1</span> Concept</h2>
+      <div class="body">
+        <p class="lead">A garlic bulb taking a very long hot bath in its own soup.</p>
+        <p>He did not start in the bath. The first MISO stood on two shoes, wore gloves and had a rope for a belt. He was finished, animated and published, and the trouble with him was plain: below the eyes he was a toy you had met before.</p>
+        <Fig file="first.jpg" text="Version 2, December 2026. It can still be downloaded." alt="The earlier figure: a pale bulb with an orange half face, standing on orange shoes, with gloves, a green rope belt and pods for ears." class="tall" sizes="(max-width: 760px) 92vw, 36vw" />
+        <p>Five things were worth keeping: the stalk that becomes a ladle, the one bean, the heavy lids, red over one eye only, and that nothing about him is symmetrical. The rest was thrown away, body included.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="shape">
+      <h2><span>2</span> Shape</h2>
+      <div class="body">
+        <p class="lead">Thirteen figures, judged as black shapes at the size of a stamp.</p>
+        <Fig file="silhouettes.png" bare kind="then" text="Whoever could not be told from his neighbour was out. The red one is the reason for all that follows: he already wears his bowl." alt="Thirteen silhouettes in two rows, each with a curved stalk and a ladle. The last one, in red, sits in a bowl." class="wide" sizes="92vw" />
+        <Fig file="blockouts.jpg" kind="then" text="Six of them as rough volumes, each from two sides." alt="Six rough coloured models in two views: gourds, a tin robot, a figure with a bowl for a body, a stack of cloves." class="wide" sizes="92vw" />
+        <p>Then one of them sat down in its soup, and nobody could get him out again. Only the legs were in the way.</p>
+        <Compare before="bath-legs.jpg" after="bath-none.jpg" ratio="2000 / 1031" left="With legs" right="Without" alt="Two sheets with eight views each of the rough figure in its red bowl. In the first, legs come out through the bottom of the bowl. In the second they are gone in all but one view." text="Working pictures. A leg through a bowl is a hole in a bowl. A bowl stands on a ring, and so does he." start={52} sizes="92vw" />
+        <figure class="drawing wide"><div class="pan" tabindex="0" role="region" aria-label="Section drawing"><Fragment set:html={section} /></div><figcaption><b>Drawn from the model.</b> His stem stands on the floor, the soup goes all the way round, and one ring carries everything. As a real bulb in a real bowl he would weigh about 795 grams and tip over at 22 degrees.</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="sculpting">
+      <h2><span>3</span> Sculpting</h2>
+      <div class="body">
+        <p class="lead">There is no moment where an arm is put on.</p>
+        <p>Bulb, stalk, arms and hands are one soft volume. A script blends the masses first and lays the surface over the result, so a shoulder is a place where he gets wider and not a joint. It sounds easy. For a while his left arm looked like the handle of a cup.</p>
+        <Compare before="arm-before.jpg" after="arm-after.jpg" ratio="1" left="A handle" right="An arm" alt="Close view of his left arm on the rim. Before, it starts at a round knob on his side. After, the side of the body flows into the arm." text="Working pictures. Same place, same light. The mass had to come out of his side much lower and much wider." start={50} />
+        <p>The ladle started as a round cup and hid the bean. It is now an open spoon with a thick lip, and the bean can be seen from almost anywhere. The bowl grew wider, because his hands need somewhere to be.</p>
+        <Compare before="v30.jpg" after="v31.jpg" ratio="1.6" left="Version 3.0" right="Version 3.1" alt="MISO from the same camera in two versions. The bowl becomes wider, the ladle flatter, the hands lie further apart." text="Finished pictures of two versions, taken by the same camera." start={48} sizes="92vw" />
+      </div>
+    </section>
+
+    <section class="chapter" id="topology">
+      <h2><span>4</span> Topology</h2>
+      <div class="body">
+        <p class="lead">Four corners each, 3,968 times.</p>
+        <p>The surface is not thinned out by a machine afterwards. It is laid by rule: rings round the eyes and the mouth, rings round each finger, long lines down the bulb where it only has to swell. That is what lets a lid close or an elbow bend without a crease in the wrong place.</p>
+        <Fig file="arm-wire.jpg" kind="now" text="The arm of the last chapter, with its lines. They run from the chest into the fingers without a break." alt="Close view of the grey model with polygon lines: rings round the eye, lines that flow from the body into the arm and the hand on the rim." />
+        <p>For the web every face is smoothed once and cut in triangles: {n(facts.triangles)} for him, the bowl, the soup and all that swims in it.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="layout">
+      <h2><span>5</span> Layout</h2>
+      <div class="body">
+        <p class="lead">Six pieces, and the longest cut is hidden.</p>
+        <Fig file="cut.png" bare kind="now" text="His skin, laid flat. Red is where the glaze will be. The two red borders of the large piece meet on his back: the seam runs inside the stripe." alt="The flattened mesh of the skin: one large fan with holes for eyes, mouth and arms, two arms, two pieces of the stalk and a small disc." />
+        <p>The bulb opens along the back, the arms come off at the shoulder, the stalk is rolled out like dough. In the playground you can lay a chequered cloth over him and look for squares that are not square.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="matter">
+      <h2><span>6</span> Matter</h2>
+      <div class="body">
+        <p class="lead">His maps do not know which colour he has.</p>
+        <p>They only know where something is: how far it is to the edge of the glaze, how much of the second colour lies here, how deep a crease is. The colours come later, from a list. That is why six baths fit into {mb(facts.files.maps)}, and why the edge of the red stays sharp when you put your nose on it.</p>
+        <div class="three">
+          <Fig file="map-mark.jpg" text="Distance to the edge of the glaze." alt="Grey map: light on the half face and the stalk, dark elsewhere." sizes="(max-width: 760px) 92vw, 20vw" />
+          <Fig file="map-tone.jpg" text="His skin: two tones and the shade." alt="Blue and violet map with fine lines like the fibres of a bulb." sizes="(max-width: 760px) 92vw, 20vw" />
+          <Fig file="map-props.jpg" text="Bowl, ladle, soup, tofu, leek." alt="Map with many small pieces in magenta, cyan and blue." sizes="(max-width: 760px) 92vw, 20vw" />
+        </div>
+        <Fig file="matter-dip.jpg" text="What becomes of it: porcelain, a dipped glaze that turns orange where it runs thin, and a small bead where it stopped." alt="Close view of his face: red glaze with a soft highlight ends in a bead beside pale skin." class="wide" sizes="92vw" />
+      </div>
+    </section>
+
+    <section class="chapter" id="rigging">
+      <h2><span>7</span> Rigging</h2>
+      <div class="body">
+        <p class="lead">Hands that hold on to a bowl that moves.</p>
+        <p>That is the hard part of him. He turns, the bowl rocks, the hands stay where they are and the skin between them has to agree. 54 bones pull on the skin alone. A hand is closed on the rim once, until pads and palm touch, and after that it may walk along the rim but never through it.</p>
+        <Fig file="weights.jpg" kind="now" text="Who pulls where. Green is the one bone of the bulb; the rings round the eyes are the lids, eight colours in a row are the stalk." alt="The figure painted in bright colours, one for each bone: a green body, coloured rings round the eyes, a rainbow along the stalk." />
+        <h3>Eight faces, no copies</h3>
+        <p>There are no stored expressions in the file. Upper and lower lids, two eyeballs and four small bones in the lips make all of them.</p>
+        <picture class="sheet faces"><source type="image/avif" srcset={`${base}miso/sheet/faces.avif`} /><img src={`${base}miso/sheet/faces.webp`} width="1760" height="720" loading="lazy" decoding="async" alt="Eight expressions: at ease, startled, pleased, sorry, suspicious, asleep, yawning, one eye open." /></picture>
+        <p>The {facts.strings} strings of the <a href={`${base}playground/#pose`}>pose lab</a> are the controls of this rig. Each was pulled through its whole way in Blender. The fourteen that move bowl, body and hands were mixed 3,600 times and measured against the bowl.</p>
+      </div>
+    </section>
+
+    <section class="chapter dark" id="animation" style="--bg:#0e2a28;--ink:#efe6d2">
+      <h2><span>8</span> Animation</h2>
+      <div class="body">
+        <p class="lead">He gives the least movement that answers the event.</p>
+        <p>Eyes first, then the lid, then the body, and the bean last of all. {facts.clips.length} clips, {facts.seconds} seconds. All begin and end in the same pose, so anything may follow anything.</p>
+        <div class="reel" tabindex="0" role="region" aria-label="Eight moments of the fright, scrolls sideways"><picture class="sheet"><source type="image/avif" srcset={`${base}miso/sheet/startle.avif`} /><img src={`${base}miso/sheet/startle.webp`} width="3200" height="500" loading="lazy" decoding="async" alt="Eight moments of Startle in a row: rest, a short duck, up out of the soup with wide eyes, the bean in the air, back under." /></picture></div>
+        <p class="note">Startles, frames 0, 4, 7, 10, 13, 18, 26 and 44. The dip before the jump lasts a quarter of a second.</p>
+        <h3>Who follows whom</h3>
+        <Curves />
+        <h3>A walk without feet</h3>
+        <p>He tilts the bowl on the edge of its ring, turns, comes down, takes the other edge. As you would move a heavy jar. The ring may not slide: a script measures it, together with every finger in every frame of every clip. The deepest a hand may press into the rim is 1.2 millimetres.</p>
+        <p>The soup is not animated at all. It swings in six slow waves of its own, pushed by the bowl. Blender and this site calculate the same six.</p>
+      </div>
+    </section>
+
+    <section class="chapter dark" id="light" style="--bg:#0b1413;--ink:#efe6d2">
+      <h2><span>9</span> Light</h2>
+      <div class="body">
+        <p class="lead">One large lamp, one thin one, and very little help.</p>
+        <div class="four">
+          <Fig file="light-key.jpg" text="The large one, from the front left. It makes the volume." alt="The figure lit by one lamp from the left, the right side in the dark." sizes="(max-width: 760px) 46vw, 28vw" />
+          <Fig file="light-rim.jpg" text="The thin one, from behind. It cuts the ladle and the arm out of the dark." alt="Almost black, only edges of ladle, arm and bowl are lit." sizes="(max-width: 760px) 46vw, 28vw" />
+          <Fig file="light-fill.jpg" text="The help: a weak lamp on the right, one above, a line for the bowl." alt="A soft, flat light without shadows." sizes="(max-width: 760px) 46vw, 28vw" />
+          <Fig file="light-all.jpg" text="Together." alt="The figure in the full studio light." sizes="(max-width: 760px) 46vw, 28vw" />
+        </div>
+        <p><b>Taken apart later,</b> from the scene that made the <a href={`${base}#plates`}>plates</a>. They are path traced in Cycles, 160 samples and a denoiser. The films are drawn by EEVEE.</p>
+      </div>
+    </section>
+
+    <section class="chapter dark" id="box" style="--bg:#5a6321;--ink:#f4ecd9">
+      <h2><span>10</span> Box</h2>
+      <div class="body">
+        <p class="lead">Four sides, one eye, eighteen verbs.</p>
+        <Fig file="wrap.jpg" text="The print, flat. From the left: his right side, the front, his left side, the back. The eye lies over a corner, so it only looks at you when the box is folded." alt="The flat artwork of the box in olive green: a large half-closed eye across two panels, the word MISO 01, a list of verbs, and MISO drawn from behind." class="wide pans" sizes="(max-width: 760px) 900px, 92vw" />
+        <p>The box is {box.outside[0]} by {box.outside[1]} by {box.outside[2]} centimetres, and he was measured into it: {box.left} centimetres of air on either side, {box.above} above the stalk. It is a concept. No box has been printed.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="web">
+      <h2><span>11</span> Web</h2>
+      <div class="body">
+        <p class="lead">From 8.13 to {mb(facts.files.model)}, and he did not notice.</p>
+        <p>The model for this site carries no pictures and stores its numbers more tightly. After packing, every joint is compared with Blender again; it may differ by a tenth of a millimetre.</p>
+        <dl class="numbers">
+          <div><dt>Model</dt><dd>{mb(facts.files.model)}</dd></div><div><dt>Maps</dt><dd>{mb(facts.files.maps)}, on a phone {mb(facts.files.small)}</dd></div><div><dt>Strings of the pose lab</dt><dd>{Math.round(facts.files.strings / 1000)} kB, only if you open it</dd></div>
+          <div><dt>Triangles</dt><dd>{n(facts.triangles)}</dd></div><div><dt>Materials</dt><dd>{facts.materials}: thirteen from one shader, and a glint</dd></div><div><dt>Morph targets</dt><dd>none</dd></div>
+        </dl>
+        <p>The first page loads none of this. What moves there are pictures with a clear ground, filmed in the playground frame by frame, between {Math.floor(facts.acts[0] / 1e4) * 10} and {Math.ceil(facts.acts[1] / 1e4) * 10} kB each. The real one waits <a href={`${base}playground/`}>next door</a>.</p>
+      </div>
+    </section>
+
+    <section class="chapter dark last" id="result" style="--bg:#a92f14;--ink:#f7efdf">
+      <h2><span>12</span> Result</h2>
+      <div class="body">
+        <div class="round">{[['three', 'from the front left'], ['front', 'from the front'], ['left', 'from his left'], ['back', 'from behind'], ['right', 'from his right'], ['top', 'from above']].map(([f, a]) => <Fig file={`turn-${f}.jpg`} alt={`MISO ${a}.`} sizes="(max-width: 760px) 46vw, 30vw" />)}</div>
+        <p class="lead">He has been in there ever since.</p>
+        <p class="go"><a class="bean" href={`${base}playground/`}>Sit with him</a><a class="word" href={`${base}#plates`}>See the plates</a><a class="word" href={repo}>Read the scripts</a></p>
+      </div>
+    </section>
+  </main>
+  <script>import '../../page/process'</script>
+</Page>

@@ -14,7 +14,7 @@
 @font-face { font-family: 'Bricolage stand-in'; src: local('Arial'); size-adjust: 99%; ascent-override: 93%; descent-override: 27%; }
 
 :root {
-  /* colour. ground and type follow the scene and the bath, see story/ground.ts */
+  /* colour. ground and type follow the scene and the bath, see page/ground.ts */
   --tide: #0e2a28;
   --shell: #efe6d2;
   --lacquer: #d8401a;

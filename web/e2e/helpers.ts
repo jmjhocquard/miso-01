@@ -1,14 +1,21 @@
 import { expect, type Page } from '@playwright/test'
 
-/** Opens the page and collects everything the browser complains about. */
-export async function open(page: Page, hash = '', query = '') {
+/** Opens a page and collects everything the browser complains about. */
+export async function open(page: Page, path = '') {
   const problems: string[] = []
   page.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
   page.on('pageerror', (e) => problems.push(e.message))
   page.on('response', (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`))
-  await page.goto(`./?debug${query}${process.env.CI ? '&light' : ''}${hash}`)
+  await page.goto('./' + path)
   return problems
 }
+/** The playground, with a door for questions. A build server draws the light version. */
+export const play = (page: Page, hash = '', query = '') => open(page, `playground/?debug${query}${process.env.CI ? '&light' : ''}${hash}`)
+/** Goes to a place in a page without the ride. */
+export const at = (page: Page, q: string, block: ScrollLogicalPosition = 'start') => page.locator(q).first().evaluate((e, b) => e.scrollIntoView({ behavior: 'instant', block: b }), block)
+/** Pictures that are in the window, or were, have arrived and can be shown. */
+export const pictures = (page: Page, q: string) =>
+  expect.poll(() => page.locator(q).evaluateAll((all) => (all as HTMLImageElement[]).filter((i) => !(i.complete && i.naturalWidth > 50)).map((i) => i.currentSrc || i.src))).toEqual([])
 export const ready = (page: Page) => expect(page.locator('main[data-ready=true]')).toBeAttached({ timeout: process.env.CI ? 180_000 : 45_000 })
 
 /** What he is doing, asked of himself. `window.miso` exists only with ?debug. */

@@ -23,7 +23,7 @@ class Toy:
         for k, v in props.items(): p[k] = float(v)
 # Grips: a hand laid over the rim, told in the frame of the rim, so it holds at every azimuth. r, z: wrist from the axis and from the floor; yaw: from straight out towards the front; pitch: fingers down; roll: about the fingers.
 # The numbers come from grip.py, which lowers the hand until palm and every finger pad touch the bowl.
-GRIP = dict(L=dict(r=.264, z=.356, yaw=38, pitch=25, roll=0, curl_1=.62, curl_2=.62, thumb=.2, spread=.25), R=dict(r=.276, z=.345, yaw=56, pitch=19, roll=0, curl_1=.62, curl_2=.62, thumb=.2, spread=.25))
+GRIP = dict(L=dict(r=.2941, z=.3225, yaw=40.4, pitch=1.8, roll=-21.4, curl_1=.82, curl_2=1.40, thumb=1.10, spread=.08), R=dict(r=.3085, z=.3366, yaw=32.6, pitch=38, roll=-22.5, curl_1=.70, curl_2=1.07, thumb=.48, spread=.10))
 PART = dict(dr='r', dz='z', ya='yaw', pi='pitch', ro='roll', c1='curl_1', c2='curl_2', th='thumb', sp='spread', sw='swing')
 def grip(t, S, az, **k):
     """Hand on the rim at the azimuth az. Offsets to the resting grip: dr dz ya pi ro c1 c2 th sp. A full name (r, z, yaw, pitch ...) replaces the value. sw swings the hand about its back, as in a wave."""

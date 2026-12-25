@@ -24,7 +24,8 @@ export function frameOf(id: ShotId, width: number, height: number, inset: Inset 
   const w = Math.max(1, width - inset.left - inset.right)
   const h = Math.max(1, height - inset.top - inset.bottom)
   const t = Math.min(1, Math.max(0, (w / h - 0.62) / (1.35 - 0.62)))
-  const size = mix(s.tall.size, s.wide.size, t)
+  // a view of the whole figure is never wider than the room it has
+  const size = Math.min(mix(s.tall.size, s.wide.size, t), 'whole' in s ? w / h / 1.04 : Infinity)
   const x = mix(s.tall.x, s.wide.x, t)
   const y = mix(s.tall.y, s.wide.y, t)
   return {

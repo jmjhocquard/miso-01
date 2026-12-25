@@ -1,0 +1,80 @@
+---
+import { readFileSync } from 'node:fs'
+import Page from '../../layouts/Page.astro'
+import '../../styles/credits.css'
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+const repo = 'https://github.com/jmjhocquard/miso-01'
+// versions come from the packages that are installed, not from memory
+const v = (name: string): string => JSON.parse(readFileSync(`node_modules/${name}/package.json`, 'utf8')).version
+const pic = (e: string) => `${base}miso/still/sit${e}`
+const MADE = [
+  ['Blender', '5.3.1', 'https://www.blender.org', 'Surface, bones, animation, soup, plates, box', 'GPL'],
+  ['FFmpeg', '', 'https://ffmpeg.org', 'Films and moving pictures', 'LGPL, GPL'],
+  ['glTF Transform', v('@gltf-transform/core'), 'https://gltf-transform.dev', 'Packing the model', 'MIT'],
+  ['meshoptimizer', v('meshoptimizer'), 'https://github.com/zeux/meshoptimizer', 'Packing the model', 'MIT'],
+  ['sharp', v('sharp'), 'https://sharp.pixelplumbing.com', 'Pictures', 'Apache 2.0'],
+  ['Astro', v('astro'), 'https://astro.build', 'These pages', 'MIT'],
+  ['TypeScript', v('typescript'), 'https://www.typescriptlang.org', 'His manners in the playground', 'Apache 2.0'],
+  ['Vitest', v('vitest'), 'https://vitest.dev', 'Tests of the arithmetic', 'MIT'],
+  ['Playwright', v('@playwright/test'), 'https://playwright.dev', 'Tests in browsers, filming', 'Apache 2.0'],
+  ['axe-core', v('axe-core'), 'https://github.com/dequelabs/axe-core', 'Tests of accessibility', 'MPL 2.0'],
+  ['Khronos glTF Validator', v('gltf-validator'), 'https://github.com/KhronosGroup/glTF-Validator', 'Tests of the model', 'Apache 2.0'],
+  ['Blender Agent Skills', '', 'https://github.com/EL4CTEO/blender-skills', 'Working notes and mesh checks', 'MIT'],
+]
+---
+<Page page="credits" ground="#d9951a" type="#20140f" title="Credits and terms. MISO / 01" description="Who and what made MISO / 01: tools, typefaces, licences, and what you may do with the character.">
+  <a class="skip" href="#with" slot="before">Skip to the list</a>
+  <main id="main" class="credits">
+    <header>
+      <h1>He did nothing. These did.</h1>
+      <picture><source type="image/avif" srcset={`${pic('_small.avif')} 760w, ${pic('.avif')} 1500w`} sizes="(max-width: 760px) 90vw, 42vw" /><img src={pic('.webp')} width="1500" height="1500" alt="" /></picture>
+    </header>
+    <section aria-labelledby="who">
+      <h2 id="who">By</h2>
+      <div>
+        <p class="lead">An independent project. Character, sculpture, markings, animation, box, pictures, words and pages were made for it and belong to it.</p>
+        <p>The owner of the project set the brief, chose the direction and turned things down. The work was done in <a href="https://claude.com/claude-code">Claude Code</a>, by Claude Opus 5.6. Claude Fable 5.2 reviewed it, from the outside and without mercy.</p>
+        <p>No models, textures, photographs or motion data were taken from anywhere else, and nothing came out of a picture generator. He is drawn by scripts, and the scripts are <a href={repo}>open to read</a>.</p>
+      </div>
+    </section>
+    <section aria-labelledby="with">
+      <h2 id="with" tabindex="-1">With</h2>
+      <table>
+        <caption class="unseen">Tools, what they were used for and their licences</caption>
+        <thead class="unseen"><tr><th>Tool</th><th>Used for</th><th>Licence</th></tr></thead>
+        <tbody>{MADE.map(([name, ver, url, use, lic]) => <tr><th scope="row"><a href={url}>{name}</a>{ver && <small>{ver.split('-')[0]}</small>}</th><td>{use}</td><td class="lic">{lic}</td></tr>)}</tbody>
+      </table>
+    </section>
+    <section aria-labelledby="inside">
+      <h2 id="inside">Inside this site</h2>
+      <div>
+        <p class="face title">Bagel Fat One</p>
+        <p>For everything he would say aloud. Copyright 2022 The Bagel Fat Project Authors, <a href="https://fonts.google.com/specimen/Bagel+Fat+One">SIL Open Font License 1.1</a>.</p>
+        <p class="face text">Bricolage Grotesque</p>
+        <p>For everything said about him. Copyright 2022 The Bricolage Grotesque Project Authors, <a href="https://fonts.google.com/specimen/Bricolage+Grotesque">SIL Open Font License 1.1</a>.</p>
+        <p class="face title">three.js <small>{v('three')}</small></p>
+        <p>Draws him in the playground, together with the decoder of meshoptimizer. <a href="https://threejs.org">MIT licence</a>. The complete texts of all licences are in <a href={`${base}licences.txt`}>one long file</a>.</p>
+        <p>The pages count nobody, set no cookies and ask no other server for anything. Poses you save in the pose lab stay in your browser.</p>
+      </div>
+    </section>
+    <section aria-labelledby="terms">
+      <h2 id="terms">Terms</h2>
+      <div>
+        <div class="terms">
+          <div><h3>Go ahead</h3><ul><li>Download him, open him, take him apart.</li><li>Run the scripts, change them, render for yourself.</li><li>Link to him.</li></ul></div>
+          <div><h3>Ask first</h3><ul><li>Publishing him, or anything made from him.</li><li>Earning money with him, on a screen or on a shelf.</li><li>Making him as an object, or handing him to a data set.</li></ul></div>
+        </div>
+        <p>That is the short version; the <a href={`${repo}/blob/main/LICENSE-ARTWORK.md`}>artwork terms</a> count. The program code of the pages is under the <a href={`${repo}/blob/main/LICENSE`}>MIT licence</a>, which does not cover the character.</p>
+        <p>MISO / 01 is a digital sculpture and its box is a drawing. No object has been made or can be ordered.</p>
+      </div>
+    </section>
+    <section aria-labelledby="files">
+      <h2 id="files">Files</h2>
+      <div>
+        <p class="lead"><a href={`${repo}/releases/tag/v3.1.0`}>Everything from version 3.1.0</a></p>
+        <p>The scene for Blender with rig, clips, lights and box. Him and his box as GLB for other programs. The film. The pictures at full size. And a list of checksums, for the careful.</p>
+        <p>The figure with shoes is still there too, among the <a href={`${repo}/releases`}>earlier versions</a>.</p>
+      </div>
+    </section>
+  </main>
+</Page>

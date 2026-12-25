@@ -1,0 +1,29 @@
+.credits { background: #d9951a; color: #20140f; padding: calc(var(--bar) + 6vh) var(--margin) 12vh; overflow-x: clip; }
+.credits header { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr); align-items: end; }
+.credits h1 { font-size: clamp(3rem, 1rem + 7.6vw, 9.6rem); line-height: 0.9; letter-spacing: -0.02em; position: relative; z-index: 2; margin-right: -22%; text-wrap: balance; padding-bottom: 6vh; }
+.credits header img { width: 118%; max-width: none; height: auto; margin: -4vh -14% -7% -4%; }
+.credits section { display: grid; grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr); gap: 1rem 4vw; padding-top: clamp(3.5rem, 11vh, 7rem); scroll-margin-top: var(--bar); }
+.credits h2 { font-size: clamp(1.9rem, 1.1rem + 2.2vw, 3.6rem); text-wrap: balance; }
+.credits section > div { display: grid; gap: 1.2rem; }
+.credits p { max-width: 36em; }
+.credits p.lead { max-width: 22em; }
+.credits h3 { font-size: 1.6rem; margin-bottom: 0.4rem; }
+.credits table { width: 100%; border-collapse: collapse; }
+.credits th, .credits td { text-align: left; vertical-align: baseline; padding: 0.42rem 1rem 0.42rem 0; }
+.credits tbody th { font: 400 clamp(1.25rem, 1rem + 0.8vw, 1.8rem) / 1.15 var(--title); width: 46%; }
+.credits th a { text-decoration: none; } .credits th a:hover { text-decoration: underline; text-decoration-thickness: 0.1em; }
+.credits small { font: 500 var(--s-note) / 1 var(--text); margin-left: 0.5rem; }
+.credits .lic, .credits th small { white-space: nowrap; }
+.credits .face small { letter-spacing: 0; }
+.credits .face { font-size: clamp(2.4rem, 1.2rem + 4.2vw, 5.6rem); line-height: 1; letter-spacing: -0.015em; max-width: none; margin-top: 1.2rem; }
+.credits .face:first-child { margin-top: 0; }
+.credits .face.title { font-family: var(--title); }
+.credits .face.text { font-weight: 700; letter-spacing: -0.035em; }
+.terms { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 3vw; }
+.terms ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+@media (max-width: 760px) {
+  .credits header, .credits section, .terms { grid-template-columns: minmax(0, 1fr); }
+  .credits h1 { margin-right: 0; padding-bottom: 0; } .credits header img { margin: -2vh -9% -5%; }
+  .credits tr { display: grid; grid-template-columns: 1fr auto; padding: 0.5rem 0; } .credits tbody th { grid-column: 1 / -1; width: auto; padding-bottom: 0; } .credits td { padding: 0; } .credits td:last-child { padding-left: 1rem; }
+}
+#with:focus { outline: none; }
