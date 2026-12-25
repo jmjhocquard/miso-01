@@ -1,0 +1,14 @@
+---
+// The O is his left eye. It blinks when he does: --lid is written by story/main.ts.
+---
+<span class="wordmark" aria-hidden="true">MIS<svg viewBox="0 0 100 104" focusable="false">
+  <defs><clipPath id="opening"><path d="M14 53 C24 33 40 29 52 29 C68 29 80 37 87 52 C78 70 64 76 50 76 C34 76 21 68 14 53Z" /></clipPath></defs>
+  <path fill="currentColor" d="M50 1 C80 0 99 21 99 51 C100 82 80 103 50 103 C19 104 1 82 1 52 C1 21 21 1 50 1Z" />
+  <g clip-path="url(#opening)"><path fill="#f7f2e6" d="M0 0h100v104H0z" /><circle cx="55" cy="54" r="19" fill="#c47a22" /><circle cx="55" cy="54" r="9.5" fill="#20140f" /><circle cx="61" cy="47" r="3.6" fill="#fff" />
+    <path class="shut" fill="currentColor" d="M0 -30 H100 V54 C82 66 66 73 48 73 C30 73 14 64 0 52Z" /></g>
+</svg></span><span class="unseen">MISO</span>
+<style>
+  .wordmark { font: 400 1.72rem/1 var(--title); letter-spacing: 0.005em; display: inline-flex; align-items: baseline; white-space: nowrap; }
+  svg { height: 0.745em; width: auto; margin: 0 0 -0.02em 0.035em; overflow: visible; }
+  .shut { transform: translateY(calc((var(--lid, 0.45) - 1) * 46px)); }
+</style>

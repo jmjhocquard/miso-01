@@ -1,0 +1,158 @@
+---
+import Page from '../layouts/Page.astro'
+import Wordmark from '../components/Wordmark.astro'
+import Still from '../components/Still.astro'
+import Plate from '../components/Plate.astro'
+import Studio from '../components/Studio.astro'
+import { CLIPS, TOLD } from '../data/clips'
+import { EDITIONS } from '../data/editions'
+import { GALLERY, MAKING, MATTER } from '../data/plates'
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+const repo = 'https://github.com/jmjhocquard/miso-01'
+const release = `${repo}/releases/tag/v3.0.0`
+---
+<Page title="MISO / 01. Please do not stir." description="MISO / 01 is a small household spirit who lives in his own bowl of soup. A sculpted, rigged and animated character in Blender, with a studio where you can sit with him.">
+  <a class="skip" href="#lines">Skip to the story</a>
+  <div class="ground" id="ground" aria-hidden="true"><i class="lash"></i><i class="lid"></i></div>
+  <div class="eyelid" aria-hidden="true"><i></i></div>
+
+  <div class="shade" aria-hidden="true"></div>
+  <header class="bar" id="bar">
+    <a class="home" href="#top"><Wordmark /></a>
+    <nav aria-label="Page">
+      <a class="far" href="#baths">Baths</a><a class="far" href="#making">Making</a><a class="far" href="#plates">Plates</a><a class="far" href="#colophon">Downloads</a>
+      <button type="button" id="still" class="live" aria-pressed="false">Hold still</button>
+      <a class="live" href="#studio">Studio</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="table" data-table>
+      <div class="rail"><div class="seat" id="first-seat"><canvas id="miso" aria-hidden="true"></canvas></div></div>
+
+      <section class="scene hero" id="top" data-scene="hero" data-shot="hero">
+        <Still shot="hero" first alt="MISO, a pale garlic bulb with a red half face, sits in a red glazed bowl of miso soup with his hand on the rim. From the top of his head grows a stalk with a ladle that holds one soybean. He looks at you from the side." />
+        <h1 class="under">Please do<br />not stir.</h1>
+        <div class="over">
+          <p class="lead">MISO is a small household spirit. He lives in his own soup, and he was here first.</p>
+          <button type="button" class="bean live" id="stir">Stir him anyway</button>
+        </div>
+      </section>
+
+      <section class="scene lines" id="lines" data-scene="lines" data-shot="lines" data-ground="shell" data-flat tabindex="-1">
+        <Still shot="lines" alt="The same figure in flat black: bulb, bowl, ladle and two hands are enough to know him." />
+        <div class="over">
+          <h2>You could draw him from memory</h2>
+          <dl id="leaders">
+            <div data-at="0.10 0.58 0"><dt>A bulb</dt><dd>Roughly garlic. It leans, so he leans.</dd></div>
+            <div data-at="0.40 0.72 0"><dt>A ladle</dt><dd>It grew there. One bean on board.</dd></div>
+            <div data-at="0.33 0.30 0.14"><dt>Two hands</dt><dd>One keeps the rim. One keeps its distance.</dd></div>
+            <div data-at="0.20 0.12 0"><dt>A bowl</dt><dd>One size too small. He has noticed.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="scene room" id="room" data-scene="room" data-shot="room" data-act="make-room">
+        <Still shot="room" alt="MISO further away, a lot of empty table beside him." />
+        <div class="over">
+          <h2>He makes room for guests</h2>
+          <p class="lead">He has no feet. He walks the bowl from edge to edge, soup and all. Then he thinks about it.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="matter" id="matter" data-scene="matter" data-ground="bark">
+      <h2>Look, but keep<br />your spoon to yourself</h2>
+      <ol>{MATTER.map((m, i) => <li class={`m${i + 1}`}><Plate {...m} lid={i % 2 === 0} /></li>)}</ol>
+    </section>
+
+    <div class="table" data-table>
+      <div class="rail"><div class="seat"></div></div>
+      <section class="scene baths" id="baths" data-scene="baths" data-shot="baths">
+        <Still shot="baths" alt="MISO in his bath, closer." />
+        <div class="over">
+          <h2>Five baths</h2>
+          <div role="radiogroup" aria-label="Bath" class="names">
+            {EDITIONS.map((e, i) => (
+              <label style={`--dye:${e.mark};--clay:${e.body};--wall:${e.ground}`}>
+                <input type="radio" name="bath" value={e.id} checked={i === 0} /><span class="name">{e.name}</span><span class="note">{e.note}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div class="acts" id="acts">
+        {TOLD.map((c, i) => (
+          <section class="scene act" data-scene={`act-${c.id}`} data-shot="acts" data-act={c.id} aria-labelledby={`act-${c.id}`}>
+            {i === 0 ? <Still shot="acts" alt="MISO soaks." /> : c.still && <Still shot="acts" name={`act-${c.id}`} alt={c.still.alt} />}
+            <h2 class:list={['under', { long: c.name.length > 9, broad: c.name.length === 8 || c.name.length === 9 }]} id={`act-${c.id}`}><span class="he">He</span> {c.name.toLowerCase()}</h2>
+            <div class="over"><p class="lead">{c.line}</p><button type="button" class="bean live" data-again={c.id}>{i === 0 ? 'Watch him do it' : 'Again'}<span class="unseen">: he {c.name.toLowerCase()}</span></button></div>
+          </section>
+        ))}
+      </div>
+    </div>
+
+    <section class="making" id="making" data-scene="making" data-ground="shell">
+      <div class="intro">
+        <h2>How he got into the bowl</h2>
+        <p class="lead">Six silhouettes were drawn, and all six stood on their own legs. Then one of them sat down in its soup. Nobody could get him out again.</p>
+      </div>
+      <ol class="strip" tabindex="0" aria-label="Steps, scrolls sideways">{MAKING.map((m) => <li style={`--ratio:${m.ratio}`}><Plate {...m} /></li>)}</ol>
+      <button type="button" class="bean" id="next-step">Next step</button>
+    </section>
+
+    <div class="table" data-table>
+      <div class="rail"><div class="seat"></div></div>
+      <section class="scene sit" id="sit" data-scene="sit" data-shot="sit" data-act="serve">
+        <Still shot="sit" alt="MISO close by, his ladle lowered towards you with the bean in it." />
+        <h2 class="under">Sit with him</h2>
+        <div class="over">
+          <p class="lead">Turn him round, slow him down, change his bath, put a finger in his soup. He will put up with it.</p>
+          <a class="bean live" href="#studio">Open the studio</a>
+          <p class="note nojs">The studio needs JavaScript. The pictures below do not.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="plates" id="plates" data-scene="plates" data-ground="night">
+      <h2>Plates</h2>
+      <ol>{GALLERY.map((m, i) => <li class={`p${i + 1}`}><Plate {...m} /></li>)}</ol>
+    </section>
+
+    <div class="table last" data-table>
+      <div class="rail"><div class="seat"></div></div>
+      <section class="scene colophon" id="colophon" data-scene="colophon" data-shot="end" data-rest="sink">
+        <Still shot="end" alt="MISO, small, sunk to his eyelids and asleep." />
+        <div class="over">
+          <h2>He has gone under</h2>
+          <div class="columns">
+            <div>
+              <h3>Take home</h3>
+              <ul>
+                <li><a href={`${release}`}>Model, GLB, 18 cm tall, {CLIPS.length} clips</a></li>
+                <li><a href={`${release}`}>Blender scene with rig and controls</a></li>
+                <li><a href={`${release}`}>Film and pictures</a></li>
+                <li><a href={repo}>The scripts that build all of it</a></li>
+              </ul>
+            </div>
+            <div>
+              <h3>Terms</h3>
+              <p class="note">The character, model and pictures are for looking, learning and private use; everything else needs permission. The code of this page is MIT. <a href={`${repo}/blob/main/LICENSE-ARTWORK.md`}>Artwork terms</a>, <a href={`${base}licences.txt`}>licences of packages and fonts</a>.</p>
+              <p class="note">MISO / 01 is a digital sculpture. No object has been made, and nothing here says it could be printed as it is.</p>
+            </div>
+            <div>
+              <h3>Made with</h3>
+              <p class="note">Sculpted, rigged and animated by script in Blender, together with Claude Code, for one owner with a good eye. Set in Bagel Fat One and Bricolage Grotesque. No bought models, no generated pictures.</p>
+              <p class="note">Version 3.0.0, 2026. <a href={`${repo}/releases`}>Earlier versions</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <Studio />
+  <p class="unseen" id="news" role="status"></p>
+  <script>import '../story/main'</script>
+</Page>

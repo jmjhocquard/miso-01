@@ -1,0 +1,13 @@
+---
+import { Picture } from 'astro:assets'
+import type { PlateData } from '../data/plates'
+type Props = PlateData & { lid?: boolean }
+const { file, alt, title, text, sizes = '(max-width: 760px) 92vw, 60vw' } = Astro.props
+const all = import.meta.glob<{ default: ImageMetadata }>('../assets/plates/*.{png,jpg}', { eager: true })
+const src = all[`../assets/plates/${file}`]?.default
+if (!src) throw new Error(`Missing plate ${file}`)
+---
+<figure class="plate">
+  <div class="frame"><Picture src={src} alt={alt} formats={['avif', 'webp']} widths={[480, 800, 1200, 1800].filter((w) => w <= src.width)} sizes={sizes} quality={72} loading="lazy" decoding="async" /></div>
+  <figcaption>{title && <strong>{title}</strong>} {text}</figcaption>
+</figure>

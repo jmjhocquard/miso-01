@@ -1,0 +1,12 @@
+---
+import { frameOf, type ShotId } from '../stage/camera'
+interface Props { shot: ShotId; alt: string; first?: boolean; name?: string }
+const { shot, alt, first = false, name = shot } = Astro.props
+// Portrait and landscape are blended, so the picture gets its place for a few shapes of window here and exactly from the script.
+const shapes = [0.5, 0.75, 0.9, 1.05, 1.2, 1.35]
+const at = (r: number) => { const f = frameOf(shot, r * 100, 100); return `--size:${f.size.toFixed(3)};--x:${f.x.toFixed(3)};--y:${f.y.toFixed(3)}` }
+const css = `.still-${name}{${at(shapes[0])}}` + shapes.slice(1).map((r) => `@media (min-aspect-ratio:${Math.round((r - 0.07) * 100)}/100){.still-${name}{${at(r)}}}`).join('')
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+---
+<Fragment set:html={`<style>${css}</style>`} />
+<img class={`still still-${name}`} src={`${base}miso/still/${name}.webp`} srcset={`${base}miso/still/${name}_small.webp 760w, ${base}miso/still/${name}.webp 1500w`} sizes="(max-aspect-ratio: 1/1) 90svh, 150svh" width="1500" height="1500" alt={alt} loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : 'auto'} decoding="async" />
