@@ -13,6 +13,8 @@ test('1. he arrives, without a word of complaint from the browser', async ({ pag
 })
 test('2. left alone he soaks, and after a while finds something to do by himself', async ({ page }) => {
   test.setTimeout(process.env.CI ? 480_000 : 150_000)
+  // half a minute of his time is 300 pictures: a small window, where the processor has to draw them
+  if (process.env.CI) await page.setViewportSize({ width: 560, height: 420 })
   await open(page)
   await ready(page)
   await until(page, "h.playing === 'rock' && h.time > 1", 60_000)

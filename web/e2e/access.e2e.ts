@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { him, open, ready, rested, turned, until } from './helpers'
+import { asleep, him, open, ready, rested, turned, until } from './helpers'
 
 const axe = async (page: Page, where: string) => {
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze()
@@ -28,12 +28,12 @@ test('15. asked for less movement, he holds still until he is asked', async ({ p
   await open(page)
   await ready(page)
   await expect(page.locator('#still')).toHaveAttribute('aria-pressed', 'true')
-  await page.waitForTimeout(1200)
+  await asleep(page)
   const a = await him(page)
   await page.waitForTimeout(1500)
   const b = await him(page)
   expect(b.time).toBe(a.time)
-  expect(b.frame - a.frame).toBeLessThanOrEqual(1)
+  expect(b.frame).toBe(a.frame)
 })
 test('30. held still, each scene shows the moment that tells it, and he goes on when he is let go', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
