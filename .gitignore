@@ -1,4 +1,4 @@
-# Only what is listed here is published. Everything else in the working folder stays private.
+# Only what is listed here is published.
 /*
 !/.gitignore
 !/.gitattributes
@@ -7,15 +7,18 @@
 !/LICENSE
 !/LICENSE-ARTWORK.md
 !/CREDITS.md
-!/run.sh
 !/docs/
 !/scripts/
 !/web/
 
+# made by the scripts
+/scripts/blend/
+/scripts/textures/
+/scripts/exports/
 __pycache__/
 /web/node_modules/
 /web/dist/
+/web/.astro/
 /web/test-results/
-/web/.browsers/
-/web/.vite/
+/web/playwright-report/
 *.log

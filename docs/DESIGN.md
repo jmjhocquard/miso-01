@@ -1,40 +1,45 @@
 # The design of MISO / 01
 
-**One sentence:** a garlic bulb whose stalk has bent over and become a soup ladle, with one soybean in it, kept awake by its own ladle.
+**One sentence:** a garlic bulb taking a very long hot bath in its own soup.
 
 ## Idea
 
-MISO is the spirit of the last bowl of soup of the day. Every part of the toy comes from that bowl:
+The bowl is his tub, his shell and what he stands on. The stalk that grows out of his head has bent over and become the handle of a ladle, and in the ladle lies the last soybean. He is a small totem in three tiers: bowl, bulb, stalk. The ladle hangs beside the axis and keeps the whole thing in balance, like the arm of a scale.
 
-- The head is a garlic bulb. Its stalk droops into the ladle.
-- The ears are edamame pods.
-- The belt is the braided hoop of a miso barrel.
-- The freckles are spring onion.
-- The clogs have the pinched toes of a garlic bulb.
-- The hands are three cloves and a thumb.
-- The one soybean is the start of all of it.
+He is patient, dry and slightly put out. He is not sad and not tired: he is busy soaking. Nothing impresses him, except losing the bean.
 
-The joke is mechanical. When MISO nods off, the ladle sinks and hits it on the head. That is the loop.
+## What makes him MISO
+
+1. The stalk that turns into a ladle, always over his left side.
+2. One soybean, with its dark mark.
+3. Heavy lids. The resting face is half closed.
+4. The red that runs from the stalk over his right eye, and nowhere else on the face.
+5. Nothing is symmetrical: one arm lies along the rim, one hangs outside, the mouth sits off the axis.
+6. Dry humour without a smile.
+
+These have not changed since the first version. Version 3 changed the body: one continuous skin from the stalk to the fingertips, bare hands with three fingers and a thumb, the bowl, the bath. Gone are the gloves, the shoes, the tube arms, the rings round the eyes and the rope belt.
+
+## No feet
+
+Feet were built and compared with the plain bowl under the same camera and the same light. They had to pierce the shell or be glued to it, and either is false for a bowl. What a bowl stands on is a ring. That ring also gives him a way to move that is his own: he tilts the bowl onto one edge, turns, comes down and takes the other edge, as you would walk a heavy jar across a floor.
 
 ## Shape
 
-- **Silhouette first.** The stalk makes a question mark over a wide, low head. Seen in black, it can only be MISO.
-- **Weight at the bottom.** Short legs and large clogs carry a head that is wider than the body.
-- **Crooked on purpose.** The ladle hangs to one side, the head leans the other way, only one eye is painted, and one hand rests on the belly.
-- **Toy anatomy.** Mitten hands, no elbows, no neck. The arms sit in the body as ball joints with a visible ring of shadow, the way a real vinyl figure is assembled.
+- Every volume is a swelling that ends in a hollow neck: bulb into stalk, palm into finger, bowl into ring. No cylinder, no plain ball.
+- One form comes back three times: the bowl, the ladle and the hollow of the palm are the same cup in three sizes.
+- Only two true circles, the rim and the waterline.
+- Two gaps stay open: between stalk and ladle, and between bulb and rim. They are what you recognise him by in black.
 
-## Paint
+## Matter
 
-Five paints: miso cream, chilli orange, pod olive, honey, and bark for ink. The orange looks dipped from above: it covers one eye, breaks into two brush lines at the cheek and runs down the back in one drip. The half-shut upper lids carry a single printed lash line. Everything that looks like tampo print is a print, with one clean edge.
+Satin porcelain for the skin, a hand-dipped red glaze that turns orange where it runs thin, stoneware that shows brown clay on the lip and bare clay where it stands, an amber ladle, waxed cord, and cloudy miso with tofu, leek and a little seaweed.
 
-## Carton
+The five baths (Red miso, White miso, Black garlic, Edamame, Bisque) are colour studies on the same model. They do not announce products.
 
-Olive board with a cream lift-off lid. One half-shut eye wraps round the corner, so it looks at you from the front and from the side of the shelf. The wordmark is drawn with the same round stroke as the ladle mark on the back of the toy.
+## Movement
 
-## Colours on the website
-
-"White miso" is the original. "Red miso", "Edamame", "Black garlic" and "Umeboshi" are digital colour studies: the same prints with other paints. They do not announce products.
+He gives the least movement that answers the event. Eyes first, then the lid, then the body, last the ladle. Long hold, short event, long hold. The heavy parts start early and stop early; stalk, ladle, bean and soup follow in that order. What limits him is the soup, not his balance: that is why he moves with such care.
 
 ## Website
 
-The page borrows MISO's one gesture, the eyelid. It opens like a lid with a lash line, each section closes over the previous one with the same curve, and small eyes show how awake every move and face is. The typeface, M PLUS Rounded 1c, matches the round strokes of the carton.
+The page is his bathroom. He notices the visitor, does not perform, and goes back to soaking. A new colour falls over the old one like an eyelid. The titles are set in Bagel Fat One, round and heavy like him, and stand behind his bowl; the text is Bricolage Grotesque. In the studio one sentence holds all the controls: *He soaks at full speed in red miso by studio light.*
