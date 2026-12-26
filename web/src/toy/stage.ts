@@ -59,6 +59,7 @@ export class Stage {
   private cap: number
   private dense = 0
   private slow = 0
+  private gaps = 0
   private pace = 1 / 60
   private tries = 0
   private gone = false
@@ -376,7 +377,9 @@ export class Stage {
   }
   /** Fewer pixels when pictures come too slowly, up to three times. */
   private adapt(gap: number) {
-    if (gap > 0.5) return
+    // one long gap is a tab that was away; several in a row are a computer that draws very slowly
+    this.gaps = gap > 0.5 ? this.gaps + 1 : 0
+    if (this.gaps && this.gaps < 4) return
     this.pace += (gap - this.pace) * 0.04
     this.slow = this.pace > 1 / 34 ? this.slow + gap : 0
     if (this.slow > 1.6 && this.tries < 3) {

@@ -29,8 +29,10 @@ export const him = (page: Page) =>
 /** Waits until he answers with yes. Polls inside the page, so a short moment is not missed. p is the player, s the stage. */
 export const until = (page: Page, what: string, timeout = 20_000) =>
   page.waitForFunction((w) => { const s = (window as any).miso; return !!s?.toy && new Function('s', 'p', `return ${w}`)(s, s.toy.player) }, what, { polling: 'raf', timeout: slow ? Math.max(150_000, timeout * 6) : timeout })
+/** The page has been drawn anew so many times. Drawn by the processor alone, one picture can take longer than any fixed wait. */
+export const drawn = (page: Page, n = 3) => page.evaluate((k) => new Promise<void>((done) => { const f = () => (k-- > 0 ? void requestAnimationFrame(f) : done()); f() }), n)
 /** The camera has arrived. The size is compared as a share: in the close views on a phone it is a small number. */
-export const rested = (page: Page) => until(page, "Object.keys(s.camera.goal).every((k) => Math.abs(s.camera.goal[k] - s.camera.now[k]) < (k === 'size' ? 0.002 * s.camera.goal.size : 0.01))")
+export const rested = async (page: Page) => { await drawn(page); await until(page, "Object.keys(s.camera.goal).every((k) => Math.abs(s.camera.goal[k] - s.camera.now[k]) < (k === 'size' ? 0.002 * s.camera.goal.size : 0.01))") }
 /** Nothing is wider than the window. */
 export const fits = async (page: Page, where: string) => {
   const wide = await page.evaluate(() => {

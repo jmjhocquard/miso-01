@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { at, him, live, open, until } from './helpers'
+import { at, him, live, open, rested, until } from './helpers'
 
 /** Writing that steps aside at this moment. */
 const covered = () =>
   [...document.querySelectorAll<HTMLElement>('.veiled')].filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight }).map((e) => `${e.tagName} ${e.textContent!.trim().slice(0, 30)} ${e.style.getPropertyValue('--veil')}`)
 test('31. all seven found: he goes out, celebrates in the picture, and gets back into his bath', async ({ page }) => {
+  test.slow() // drawn by the processor alone he moves in slow motion
   await open(page)
   await live(page)
   await at(page, '#soup')
@@ -28,8 +29,10 @@ test('32. at rest he covers no words, and under way they step aside', async ({ p
   for (const q of ['#who .front', '[data-act=shelf] .tell', '[data-act=barrel] .tell', '[data-act=bean] .tell', '#soup', '#yours']) {
     await at(page, q, q.startsWith('#') ? 'start' : 'center')
     await page.waitForTimeout(900)
+    await rested(page) // on a slow computer the way takes longer than that
+    await until(page, "!/^Hop(Out|In)$/.test(p.now.move.name) && !p.mixing", 15_000) // and so does the jump out of the bath, or into it
     // on his way he may jump in front of a headline: it comes back when he has landed
-    await expect.poll(() => page.evaluate(covered), { message: q, timeout: 15_000 }).toEqual([])
+    await expect.poll(() => page.evaluate(covered), { message: q }).toEqual([])
     await page.waitForTimeout(700)
     expect(await page.evaluate(covered), q).toEqual([])
   }
@@ -42,6 +45,7 @@ test('32. at rest he covers no words, and under way they step aside', async ({ p
     for (let y = a; y < z; y += innerHeight * 0.31) {
       scrollTo({ top: y, behavior: 'instant' })
       await new Promise((r) => setTimeout(r, 420))
+      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame) // a slow computer has not drawn him there before
       const q = { x: 0, y: 0 }
       s.place('torso', q)
       for (const e of document.querySelectorAll<HTMLElement>('.tell h2, .tell p, .front h2, .parts li, .moods h2, .soup h2')) {
