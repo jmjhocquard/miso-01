@@ -1,34 +1,37 @@
 {
   "name": "miso-01-site",
-  "version": "3.1.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
-  "description": "MISO / 01, an original character in a bowl: his page, his playground and how he was made",
+  "description": "MISO / 01, an original character in a bowl: his page, his Studio and everything to take away",
   "scripts": {
     "dev": "astro dev --port 4321 --strictPort",
-    "build": "node tools/facts.mjs && node tools/licences.mjs && astro check && astro build",
+    "build": "node tools/licences.mjs && astro check && astro build && node tools/tidy.mjs",
     "preview": "astro preview --port 4173",
     "test:unit": "vitest run",
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "gsap": "^3.15.1",
     "three": "0.188.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
-    "@fontsource-variable/bricolage-grotesque": "5.3.2",
-    "@fontsource/bagel-fat-one": "5.3.1",
+    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource/basteleur": "^6.0.0",
     "@gltf-transform/core": "4.5.1",
     "@gltf-transform/extensions": "4.5.1",
     "@gltf-transform/functions": "4.5.1",
     "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "26.6.12",
     "@types/three": "0.188.0",
     "astro": "7.5.3",
     "gltf-validator": "2.0.0-dev.3.10",
     "meshoptimizer": "1.3.0",
     "sharp": "0.35.6",
+    "tailwindcss": "^4.3.5",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   },

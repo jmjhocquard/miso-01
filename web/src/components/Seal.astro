@@ -1,0 +1,5 @@
+---
+import { SEALS } from '../brand/seals'
+interface Props { id: string; class?: string }
+---
+<svg class:list={['seal', Astro.props.class]} viewBox="0 0 48 48" aria-hidden="true" set:html={SEALS[Astro.props.id]} />

@@ -1,0 +1,89 @@
+@import "tailwindcss" source("../");
+
+/* ------------------------------------------------------------------ tokens: every value comes from his kitchen */
+@theme {
+  --color-*: initial;
+  --color-rice: #fbf5e6;
+  --color-paper: #f3e6cc;
+  --color-honey: #e9b044;
+  --color-amber: #c9791f;
+  --color-soy: #7a3a15;
+  --color-soot: #2a1710;
+  --color-lacquer: #d8442a;
+  --color-ember: #a92c16;
+  --color-indigo: #1d3767;
+  --color-ink: #122445;
+  --color-night: #14203d;
+  --color-celadon: #b9cfaf;
+  --color-pod: #2f5a3e;
+  --color-white: #fff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-display: "Basteleur", "Cooper Black", Georgia, serif;
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+
+  --text-*: initial;
+  --text-note: 0.875rem;
+  --text-note--line-height: 1.45;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-lead: clamp(1.1875rem, 1.05rem + 0.55vw, 1.5rem);
+  --text-lead--line-height: 1.45;
+  --text-title: clamp(1.625rem, 1.3rem + 1.4vw, 2.5rem);
+  --text-title--line-height: 1.08;
+  --text-head: clamp(2.375rem, 1.45rem + 4.1vw, 5.5rem);
+  --text-head--line-height: 0.98;
+  --text-roar: clamp(3.25rem, 1.2rem + 9vw, 10.5rem);
+  --text-roar--line-height: 0.9;
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 36rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 84rem;
+
+  --radius-*: initial;
+  --radius-chip: 0.625rem;
+  --radius-tile: 1.375rem;
+  --radius-panel: 2rem;
+  --radius-full: 999px;
+
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-plop: cubic-bezier(0.34, 1.7, 0.5, 1);
+  --shadow-lift: 0 1px 0 rgb(42 23 16 / 0.08), 0 14px 30px -18px rgb(42 23 16 / 0.45);
+}
+@font-face { font-family: "Basteleur"; font-weight: 400; font-display: swap; src: url("@fontsource/basteleur/files/basteleur-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree Variable"; font-weight: 300 900; font-display: swap; src: url("@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2") format("woff2-variations"); }
+
+@property --now { syntax: "<color>"; inherits: true; initial-value: #2a1710; }
+
+@layer base {
+  :root { --gutter: clamp(1.125rem, 4.2vw, 4.5rem); --bar: 4.5rem; color-scheme: light; }
+  html { background: var(--color-honey); color: var(--color-soot); -webkit-text-size-adjust: 100%; }
+  /* on a big screen everything grows a little, not only the headlines */
+  @media (width >= 100rem) { html { font-size: calc(16px + min(100vw - 1600px, 960px) * 0.0094); } }
+  body { font: 450 var(--text-body) / var(--text-body--line-height) var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 6px; }
+  ::selection { background: var(--color-lacquer); color: var(--color-rice); }
+  button, a, input { -webkit-tap-highlight-color: transparent; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+}
+@layer components {
+  /* the one button that leads somewhere: a bowl you can press */
+  .press { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.7rem; min-height: 3.5rem; padding: 0.7rem 1.6rem 0.8rem; border-radius: 0.9rem 0.9rem 1.75rem 1.75rem; background: var(--press, var(--color-indigo)); color: var(--press-ink, var(--color-rice)); font-family: var(--font-display); font-size: 1.1875rem; line-height: 1.1; text-align: center; transition: translate 0.25s var(--ease-plop), background-color 0.2s, box-shadow 0.25s var(--ease-settle); box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.22), 0 5px 0 rgb(42 23 16 / 0.28); }
+  @media (hover: hover) { .press:hover { translate: 0 -2px; box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.3), 0 8px 0 rgb(42 23 16 / 0.24); } }
+  .press:active { translate: 0 4px; box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.16), 0 1px 0 rgb(42 23 16 / 0.3); transition-duration: 0.06s; }
+  /* a plain link: a line of broth that rises */
+  .link { background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat; padding-bottom: 2px; font-weight: 600; transition: background-size 0.3s var(--ease-settle); }
+  @media (hover: hover) { .link:hover { background-size: 100% 6px; } }
+  .seal { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+}
+@utility gutter { padding-inline: var(--gutter); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
+}

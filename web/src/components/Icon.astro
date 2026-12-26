@@ -1,0 +1,12 @@
+---
+/** Small signs for the controls, one line weight. */
+interface Props { id: string; class?: string }
+const ART: Record<string, string> = {
+  play: '<path d="M8 5.500v13l11-6.500Z" fill="currentColor"/>', pause: '<path d="M8 5.500v13M16 5.500v13" stroke-width="4"/>',
+  again: '<path d="M5 11a7 7 0 1 1 1.500 5.500"/><path d="M4.500 5.500V11H10"/>', loop: '<path d="M4 12a5 5 0 0 1 5-5h9M20 12a5 5 0 0 1-5 5H6"/><path d="m15.500 4 3 3-3 3M8.500 14l-3 3 3 3"/>',
+  rest: '<path d="M4 12h16c0 5-3 8-8 8s-8-3-8-8Z"/><path d="M9 8c-1.500-1.500 1.500-2.500 0-4M15 8c-1.500-1.500 1.500-2.500 0-4"/>', search: '<circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/>',
+  near: '<path d="M12 5v14M5 12h14"/>', far: '<path d="M5 12h14"/>', full: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', photo: '<path d="M4 8h4l1.500-3h5L16 8h4v11H4Z"/><circle cx="12" cy="13" r="3.500"/>',
+  back: '<path d="M8 5.500 5 12l3 6.500M16 5.500 13 12l3 6.500" />', bean: '<path d="M5 13c0-5 4-8 8-8s7 3 7 7-3 7-8 7-7-2-7-6Z"/><path d="M8.500 13.500c.500 1.500 1.500 2 3 2"/>', dice: '<path d="M4 15c4 0 5-6 9-6 3 0 4 2 7 2"/><circle cx="6" cy="8" r="2.500"/><path d="m17.500 8 2.500 3-3.500 2"/>',
+}
+---
+<svg class={Astro.props.class} viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ART[Astro.props.id]} />

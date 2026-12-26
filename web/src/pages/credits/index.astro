@@ -1,80 +1,145 @@
 ---
-import { readFileSync } from 'node:fs'
-import Page from '../../layouts/Page.astro'
-import '../../styles/credits.css'
+import { Picture } from 'astro:assets'
+import Base from '../../layouts/Base.astro'
+import Wave from '../../components/Wave.astro'
+import Wordmark from '../../components/Wordmark.astro'
+import { TAKE } from '../../data/take'
+import wide from '../../assets/take/wide.jpg'
+import tall from '../../assets/take/tall.jpg'
+import shelf from '../../assets/take/shelf.jpg'
+import glb from '../../assets/take/glb.jpg'
+import blender from '../../assets/take/blender.jpg'
+import bowls from '../../assets/take/bowls.jpg'
+import textures from '../../assets/take/textures.jpg'
+import pictures from '../../assets/take/pictures.jpg'
+import sheet from '../../assets/take/sheet.jpg'
+
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
-const repo = 'https://github.com/jmjhocquard/miso-01'
-// versions come from the packages that are installed, not from memory
-const v = (name: string): string => JSON.parse(readFileSync(`node_modules/${name}/package.json`, 'utf8')).version
-const pic = (e: string) => `${base}miso/still/sit${e}`
-const MADE = [
-  ['Blender', '5.3.1', 'https://www.blender.org', 'Surface, bones, animation, soup, plates, box', 'GPL'],
-  ['FFmpeg', '', 'https://ffmpeg.org', 'Films and moving pictures', 'LGPL, GPL'],
-  ['glTF Transform', v('@gltf-transform/core'), 'https://gltf-transform.dev', 'Packing the model', 'MIT'],
-  ['meshoptimizer', v('meshoptimizer'), 'https://github.com/zeux/meshoptimizer', 'Packing the model', 'MIT'],
-  ['sharp', v('sharp'), 'https://sharp.pixelplumbing.com', 'Pictures', 'Apache 2.0'],
-  ['Astro', v('astro'), 'https://astro.build', 'These pages', 'MIT'],
-  ['TypeScript', v('typescript'), 'https://www.typescriptlang.org', 'His manners in the playground', 'Apache 2.0'],
-  ['Vitest', v('vitest'), 'https://vitest.dev', 'Tests of the arithmetic', 'MIT'],
-  ['Playwright', v('@playwright/test'), 'https://playwright.dev', 'Tests in browsers, filming', 'Apache 2.0'],
-  ['axe-core', v('axe-core'), 'https://github.com/dequelabs/axe-core', 'Tests of accessibility', 'MPL 2.0'],
-  ['Khronos glTF Validator', v('gltf-validator'), 'https://github.com/KhronosGroup/glTF-Validator', 'Tests of the model', 'Apache 2.0'],
-  ['Blender Agent Skills', '', 'https://github.com/EL4CTEO/blender-skills', 'Working notes and mesh checks', 'MIT'],
+const REPO = 'https://github.com/jmjhocquard/miso-01'
+const LOOK: Record<string, ImageMetadata> = { 'miso-01.glb': glb, 'miso-01-blender.zip': blender, 'miso-01-bowls.zip': bowls, 'miso-01-textures.zip': textures, 'miso-01-wallpapers.zip': shelf, 'miso-01-pictures.zip': pictures, 'miso-01-sheet.png': sheet }
+const may = ['Download him, open him, take him apart to see how he works.', 'Render, pose and animate him at home, for yourself.', 'Use the wallpapers on your own screens.', 'Link to this page.']
+const not = ['Publish the models, the scene, the pictures, or anything made from them.', 'Sell him, print him for sale, or put him on a product.', 'Add him to an asset collection or to training data.', 'Use him or his name as a logo or a mascot.']
+const thanks = [
+  { what: 'Letters', who: [{ name: 'Basteleur', by: 'Keussel, 2021', terms: 'SIL Open Font License 1.1', href: 'https://velvetyne.fr/fonts/basteleur/' }, { name: 'Figtree', by: 'The Figtree Project Authors, 2022', terms: 'SIL Open Font License 1.1', href: 'https://github.com/erikdkennedy/figtree' }] },
+  { what: 'This site', who: [{ name: 'three.js', by: 'with the meshoptimizer decoder', terms: 'MIT', href: 'https://threejs.org' }, { name: 'GSAP', by: 'Webflow', terms: 'Standard no-charge licence', href: 'https://gsap.com/standard-license' }, { name: 'Astro', by: '', terms: 'MIT', href: 'https://astro.build' }, { name: 'Tailwind CSS', by: '', terms: 'MIT', href: 'https://tailwindcss.com' }] },
+  { what: 'His body', who: [{ name: 'Blender 5.3', by: 'for the skeleton, the surfaces and the pictures', terms: 'GPL', href: 'https://www.blender.org' }, { name: 'glTF Transform', by: 'and the Khronos validator', terms: 'MIT, Apache-2.0', href: 'https://gltf-transform.dev' }] },
 ]
 ---
-<Page page="credits" ground="#d9951a" type="#20140f" title="Credits and terms. MISO / 01" description="Who and what made MISO / 01: tools, typefaces, licences, and what you may do with the character.">
-  <a class="skip" href="#with" slot="before">Skip to the list</a>
-  <main id="main" class="credits">
-    <header>
-      <h1>He did nothing. These did.</h1>
-      <picture><source type="image/avif" srcset={`${pic('_small.avif')} 760w, ${pic('.avif')} 1500w`} sizes="(max-width: 760px) 90vw, 42vw" /><img src={pic('.webp')} width="1500" height="1500" alt="" /></picture>
-    </header>
-    <section aria-labelledby="who">
-      <h2 id="who">By</h2>
-      <div>
-        <p class="lead">An independent project. Character, sculpture, markings, animation, box, pictures, words and pages were made for it and belong to it.</p>
-        <p>The owner of the project set the brief, chose the direction and turned things down. The work was done in <a href="https://claude.com/claude-code">Claude Code</a>, by Claude Opus 5.6. Claude Fable 5.2 reviewed it, from the outside and without mercy.</p>
-        <p>No models, textures, photographs or motion data were taken from anywhere else, and nothing came out of a picture generator. He is drawn by scripts, and the scripts are <a href={repo}>open to read</a>.</p>
+<Base page="credits" ground="#b9cfaf" title="Take MISO away: downloads, terms and credits" description="The model with sixty-eight moves and two hops, the Blender scene, eight bowls, textures, wallpapers and the character sheet, with sizes, checksums and terms.">
+  <main id="main">
+    <section class="counter">
+      <div class="say">
+        <h1>Take away</h1>
+        <p class="lead">Seven parcels, still warm. Free to open and to study. What you may not do with them fits on one card, further down.</p>
+        <a class="press" href="#files">See the parcels</a>
+      </div>
+      <div class="hung" aria-hidden="true">
+        <Picture src={wide} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes="(width < 48rem) 80vw, 46vw" alt="" class="a" loading="eager" fetchpriority="high" />
+        <Picture src={tall} formats={['avif', 'webp']} widths={[240, 420, 640]} sizes="(width < 48rem) 32vw, 17vw" alt="" class="b" loading="eager" />
       </div>
     </section>
-    <section aria-labelledby="with">
-      <h2 id="with" tabindex="-1">With</h2>
-      <table>
-        <caption class="unseen">Tools, what they were used for and their licences</caption>
-        <thead class="unseen"><tr><th>Tool</th><th>Used for</th><th>Licence</th></tr></thead>
-        <tbody>{MADE.map(([name, ver, url, use, lic]) => <tr><th scope="row"><a href={url}>{name}</a>{ver && <small>{ver.split('-')[0]}</small>}</th><td>{use}</td><td class="lic">{lic}</td></tr>)}</tbody>
-      </table>
-    </section>
-    <section aria-labelledby="inside">
-      <h2 id="inside">Inside this site</h2>
-      <div>
-        <p class="face title">Bagel Fat One</p>
-        <p>For everything he would say aloud. Copyright 2022 The Bagel Fat Project Authors, <a href="https://fonts.google.com/specimen/Bagel+Fat+One">SIL Open Font License 1.1</a>.</p>
-        <p class="face text">Bricolage Grotesque</p>
-        <p>For everything said about him. Copyright 2022 The Bricolage Grotesque Project Authors, <a href="https://fonts.google.com/specimen/Bricolage+Grotesque">SIL Open Font License 1.1</a>.</p>
-        <p class="face title">three.js <small>{v('three')}</small></p>
-        <p>Draws him in the playground, together with the decoder of meshoptimizer. <a href="https://threejs.org">MIT licence</a>. The complete texts of all licences are in <a href={`${base}licences.txt`}>one long file</a>.</p>
-        <p>The pages count nobody, set no cookies and ask no other server for anything. Poses you save in the pose lab stay in your browser.</p>
+
+    <section class="files" id="files" aria-labelledby="files-title">
+      <Wave class="text-rice" />
+      <div class="gutter">
+        <h2 id="files-title">The parcels</h2>
+        <ul class="parcels">
+          {TAKE.map((t) => (
+            <li>
+              <div class="pic"><Picture src={LOOK[t.id]} formats={['avif', 'webp']} widths={[320, 560, 840]} sizes="(width < 48rem) 88vw, 26vw" alt="" loading="lazy" /></div>
+              <div class="about"><h3>{t.name}</h3><p>{t.what}</p><ul>{t.inside.map((i) => <li>{i}</li>)}</ul></div>
+              <div class="get"><a class="press" href={t.href}>Download<span class="sr-only"> {t.name}</span></a><p><b>{t.size}</b> {t.format}</p><p>Opens {t.opens}</p>
+                <details><summary>Checksum<span class="sr-only"> of {t.name}</span></summary><code>{t.sha256}</code></details></div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
-    <section aria-labelledby="terms">
-      <h2 id="terms">Terms</h2>
-      <div>
-        <div class="terms">
-          <div><h3>Go ahead</h3><ul><li>Download him, open him, take him apart.</li><li>Run the scripts, change them, render for yourself.</li><li>Link to him.</li></ul></div>
-          <div><h3>Ask first</h3><ul><li>Publishing him, or anything made from him.</li><li>Earning money with him, on a screen or on a shelf.</li><li>Making him as an object, or handing him to a data set.</li></ul></div>
+
+    <section class="card" id="terms" aria-labelledby="terms-title">
+      <Wave class="text-ember" />
+      <div class="gutter terms">
+        <h2 id="terms-title">The small print, printed large</h2>
+        <div><h3>Please do</h3><ul>{may.map((t) => <li>{t}</li>)}</ul></div>
+        <div><h3>Please do not, unless we said yes</h3><ul>{not.map((t) => <li>{t}</li>)}</ul></div>
+        <p>This is the short form. What counts is the <a class="link" href={`${REPO}/blob/main/LICENSE-ARTWORK.md`}>full text for the character</a>. The code of this site is under the <a class="link" href={`${REPO}/blob/main/LICENSE`}>MIT licence</a>. To ask for something else, <a class="link" href={`${REPO}/issues`}>open an issue</a>.</p>
+      </div>
+    </section>
+
+    <section class="thanks" id="credits" aria-labelledby="thanks-title">
+      <Wave class="text-ink" />
+      <div class="gutter">
+        <h2 id="thanks-title">Thanks to</h2>
+        <p class="lead">MISO, his bowls, his moves, his pictures and his words were made for this project. No bought models, no borrowed motion. Made with Claude Code, under the direction of the owner. These free tools helped.</p>
+        <div class="table">
+          {thanks.map((g) => <div><h3>{g.what}</h3><ul>{g.who.map((w) => <li><a class="link" href={w.href}>{w.name}</a>{w.by && <span>{w.by}</span>}<small>{w.terms}</small></li>)}</ul></div>)}
         </div>
-        <p>That is the short version; the <a href={`${repo}/blob/main/LICENSE-ARTWORK.md`}>artwork terms</a> count. The program code of the pages is under the <a href={`${repo}/blob/main/LICENSE`}>MIT licence</a>, which does not cover the character.</p>
-        <p>MISO / 01 is a digital sculpture and its box is a drawing. No object has been made or can be ordered.</p>
-      </div>
-    </section>
-    <section aria-labelledby="files">
-      <h2 id="files">Files</h2>
-      <div>
-        <p class="lead"><a href={`${repo}/releases/tag/v3.1.0`}>Everything from version 3.1.0</a></p>
-        <p>The scene for Blender with rig, clips, lights and box. Him and his box as GLB for other programs. The film. The pictures at full size. And a list of checksums, for the careful.</p>
-        <p>The figure with shoes is still there too, among the <a href={`${repo}/releases`}>earlier versions</a>.</p>
+        <footer><a href={base} aria-label="MISO, home"><Wordmark /></a><ul><li><a class="link" href={`${base}licences.txt`}>All licence texts</a></li><li><a class="link" href={REPO}>Source on GitHub</a></li><li><a class="link" href={`${base}studio/`}>Studio</a></li></ul></footer>
       </div>
     </section>
   </main>
-</Page>
+</Base>
+<style>
+  section { position: relative; }
+  .counter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 2rem 4vw; align-items: center; min-height: min(100svh, 56rem); padding: 7rem var(--gutter) 5rem; background: var(--color-celadon); overflow-x: clip; }
+  h1 { font-size: min(11.5vw, 11.5rem); line-height: 0.82; margin-left: -0.04em; color: var(--color-soot); }
+  .counter .lead { max-width: 28rem; margin: 2.2rem 0 1.8rem; }
+  /* the pictures hang on the wall like the menu of a small restaurant */
+  .hung { position: relative; padding: 0 0 7% 0; }
+  .hung :global(picture) { display: block; }
+  .hung :global(img) { display: block; height: auto; box-shadow: var(--shadow-lift); }
+  .hung :global(.a) { width: 100%; border-radius: 1.4rem 1.4rem 5rem 5rem; }
+  .hung :global(.b) { position: absolute; left: 7%; bottom: -3.2rem; width: 25%; border-radius: 1.1rem 1.1rem 2.6rem 2.6rem; border: 0.55rem solid var(--color-celadon); box-shadow: none; }
+
+  .files { background: var(--color-rice); padding: 5.5rem 0 6rem; }
+  h2 { font-size: var(--text-head); line-height: var(--text-head--line-height); }
+  .parcels { margin-top: 3rem; border-bottom: 3px solid; }
+  .parcels > li { display: grid; grid-template-columns: minmax(14rem, 24rem) minmax(0, 1fr) 15rem; gap: 1.5rem 3.2vw; align-items: center; padding: 1.6rem 0; border-top: 3px solid; }
+  .pic { overflow: hidden; border-radius: 1.1rem 1.1rem 3.6rem 3.6rem; }
+  .pic :global(img) { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; transition: scale 0.6s var(--ease-settle); }
+  @media (hover: hover) { .parcels > li:hover .pic :global(img) { scale: 1.05; } }
+  .about h3 { font-size: var(--text-title); line-height: 1.05; }
+  .about p { margin: 0.45rem 0 0.8rem; font-size: var(--text-lead); line-height: 1.35; }
+  .about ul { display: grid; gap: 0.2rem; }
+  .about li { position: relative; padding-left: 1.35rem; }
+  .about li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 0.72rem; height: 0.56rem; border-radius: 50%; background: var(--color-honey); rotate: -18deg; }
+  .get .press { width: 100%; margin-bottom: 1rem; }
+  .get p { line-height: 1.45; }
+  summary { cursor: pointer; width: fit-content; padding: 0.35rem 0; font-weight: 600; }
+  code { display: block; font: 500 0.8125rem/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+
+  .card { background: var(--color-ember); color: #fff; padding: 5.5rem 0 6.5rem; --press: var(--color-soot); }
+  .terms { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 2.5rem 4vw; }
+  .terms h3 { font-size: var(--text-title); line-height: 1.08; padding-bottom: 0.9rem; border-bottom: 3px solid; min-height: 2.3em; display: flex; align-items: flex-end; }
+  .terms li { padding: 0.8rem 0; border-bottom: 1px solid rgb(255 255 255 / 0.5); font-weight: 600; }
+  .terms > p { grid-column: 2 / 4; font-weight: 600; }
+
+  .thanks { background: var(--color-ink); color: var(--color-rice); padding: 5.5rem 0 2.5rem; }
+  .thanks .lead { max-width: 44rem; margin: 1.4rem 0 3rem; }
+  .thanks .table { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem 4vw; }
+  .thanks h3 { font-size: var(--text-title); padding-bottom: 0.8rem; border-bottom: 3px solid; }
+  .thanks .table li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.7rem; padding: 0.8rem 0; border-bottom: 1px solid rgb(251 245 230 / 0.28); }
+  .thanks .table small { flex-basis: 100%; font-size: var(--text-note); }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem 3rem; margin-top: 4.5rem; }
+  footer a :global(svg) { width: 9rem; height: auto; display: block; }
+  footer ul { display: flex; flex-wrap: wrap; gap: 0.6rem 1.8rem; }
+
+  @media (width < 64rem) {
+    .parcels > li { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); }
+    .get { grid-column: 2; }
+    .terms { grid-template-columns: 1fr 1fr; }
+    .terms h2 { grid-column: 1 / 3; }
+    .terms > p { grid-column: 1 / 3; }
+  }
+  @media (width < 48rem) {
+    .counter { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 6.4rem var(--gutter) 5rem; gap: 2.6rem; }
+    h1 { font-size: 20.5vw; }
+    .counter .lead { margin: 1.4rem 0 1.4rem; }
+    .hung :global(.b) { bottom: -1.6rem; }
+    .parcels > li { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; padding: 1.5rem 0 1.7rem; }
+    .get { grid-column: 1; }
+    .terms, .thanks .table { grid-template-columns: minmax(0, 1fr); }
+    .terms h2, .terms > p { grid-column: 1; }
+    .terms h3 { min-height: 0; }
+  }
+</style>

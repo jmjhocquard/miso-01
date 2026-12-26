@@ -15,6 +15,11 @@
 /scripts/blend/
 /scripts/textures/
 /scripts/exports/
+/scripts/plates/
+/scripts/release/
+/scripts/review/
+/scripts/build/cache/
+/scripts/build/check.json
 __pycache__/
 /web/node_modules/
 /web/dist/

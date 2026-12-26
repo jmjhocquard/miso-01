@@ -1,0 +1,16 @@
+---
+/** The surface of the broth: the edge between two parts of the page. */
+interface Props { class?: string; flip?: boolean }
+const n = 9
+const w = 2400
+const step = w / n
+let d = `M0 60`
+for (let i = 0; i < n; i++) d += ` c${step * 0.36} 0 ${step * 0.14} -${36 + ((i * 7) % 3) * 9} ${step * 0.5} -${36 + ((i * 7) % 3) * 9} s${step * 0.14} ${36 + ((i * 7) % 3) * 9} ${step * 0.5} ${36 + ((i * 7) % 3) * 9}`
+d += ` V90 H0 Z`
+---
+<div class:list={['wave', Astro.props.flip && 'wave-flip', Astro.props.class]} aria-hidden="true"><svg viewBox="0 0 2400 88" preserveAspectRatio="none"><path fill="currentColor" d={d} /></svg></div>
+<style>
+  .wave { position: absolute; inset-inline: 0; bottom: calc(100% - 1px); height: clamp(1.6rem, 4.2vw, 4rem); overflow: hidden; pointer-events: none; }
+  .wave-flip { bottom: auto; top: calc(100% - 1px); rotate: 180deg; }
+  .wave svg { position: absolute; inset-block: 0; left: -10%; width: max(130%, 1400px); height: 100%; translate: var(--drift, 0) 0; }
+</style>
