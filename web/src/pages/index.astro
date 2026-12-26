@@ -1,135 +1,447 @@
 ---
-import Page from '../layouts/Page.astro'
-import Still from '../components/Still.astro'
-import Plate from '../components/Plate.astro'
-import '../styles/home.css'
-import { CLIPS, clipOf } from '../data/clips'
-import { EDITIONS } from '../data/editions'
-import { BOX, GALLERY, MATTER } from '../data/plates'
-import { PARTS } from '../data/parts'
-import { pointIn } from '../page/points'
-import facts from '../data/facts.json'
-import box from '../data/box.json'
+import Base from '../layouts/Base.astro'
+import Seal from '../components/Seal.astro'
+import Wave from '../components/Wave.astro'
+import Wordmark from '../components/Wordmark.astro'
+import { Picture } from 'astro:assets'
+import { ACTS, STILL, type ActId } from '../page/acts'
+import { PANTRY } from '../brand/pantry'
+import { BOWLS, ROOM } from '../data/editions'
+import { MOVES } from '../toy/moves'
+import section from '../data/section.json'
+import bath from '../assets/bath.jpg'
+import shelf from '../assets/shelf.jpg'
+import mark from '../assets/mark.jpg'
+import bean from '../assets/bean.jpg'
+import seam from '../assets/seam.jpg'
+import rope from '../assets/rope.jpg'
+import feet from '../assets/feet.jpg'
+import { TAKE } from '../data/take'
+
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
-const repo = 'https://github.com/jmjhocquard/miso-01'
-const release = `${repo}/releases/tag/v3.1.0`
-const n = (x: number) => x.toLocaleString('en-GB')
-const [wide, deep, tall] = box.size
-const first = clipOf('greet')
-const pic = (name: string, s = '') => `${base}miso/still/${name}${s}`
-const sheet = [
-  ['Tall', `${tall} cm, ladle included`], ['Wide', `${wide} cm`], ['Deep', `${deep} cm`],
-  ['Skin', 'one closed surface, 3,968 faces, all with four corners'], ['On this site', `${n(facts.triangles)} triangles, ${(facts.files.model / 1e6).toFixed(1)} MB`],
-  ['Bones', `${facts.joints}, and as many opinions`], ['Things he does', `${facts.clips.length}, together ${facts.seconds} seconds`], ['Baths', `${EDITIONS.length}`], ['Beans', 'one'],
-]
+const library = MOVES.filter((m) => m.cat !== 'link')
+const line = (n: string) => library.find((m) => m.name === n)!.line
+const moods = [['Happy', 'Happy'], ['Shy', 'Shy'], ['Grumpy', 'Grumpy'], ['Worried', 'Worried'], ['Excited', 'Excited'], ['Confused', 'Confused'], ['Sad', 'Sad'], ['Relieved', 'Relieved'], ['Amused', 'Laugh'], ['Pleased', 'Satisfied'], ['Startled', 'Surprised']]
+const best = [['Sneeze', 'a'], ['Peekaboo', 'b'], ['Celebrate', 'c'], ['Bubbles', 'd'], ['DiveIn', 'e'], ['Row', 'f'], ['OneLeg', 'g']]
+const spoken = (n: string) => n.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/^./, (c) => c.toUpperCase())
+const still = (id: ActId, eager = false) => ({ src: `${base}stills/${id}.webp`, style: `--part:${ACTS[id].view.size / STILL}`, loading: (eager ? 'eager' : 'lazy') as 'eager' | 'lazy', width: 1200, height: 1200, decoding: 'async' as const, alt: '' })
+const finds = [['soup', 'the broth'], ['belly', 'his belly'], ['eye', 'an eye'], ['hand', 'a hand'], ['ladle', 'the ladle'], ['bean', 'the bean'], ['bowl', 'the bowl']]
 ---
-<Page page="home" title="MISO / 01. Please do not stir." description="MISO is a small household spirit who lives in his own bowl of soup. An original designer toy character: sculpted, rigged and animated in Blender, with six baths, a box, and a playground where you can sit with him.">
-  <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={`${pic('hero', '_small.avif')} 760w, ${pic('hero', '.avif')} 1500w`} imagesizes="(max-aspect-ratio: 1/1) 78svh, 134svh" />
-  <Fragment slot="before"><a class="skip" href="#parts">Skip to the story</a><div class="eyelid" aria-hidden="true"><i></i></div></Fragment>
-  <main id="main" class="home-page">
+<Base page="home" title="MISO / 01, the one who lives in your soup" description="MISO is a small kitchen being with a garlic body, two root feet and a ladle growing out of his head. Meet him, stir his bath, and play with sixty-eight animations in eight bowls.">
+  <link slot="head" rel="preload" as="image" href={`${base}stills/top.webp`} type="image/webp" fetchpriority="high" />
+  <div class="room" id="room" aria-hidden="true"></div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <svg id="leads" aria-hidden="true"></svg>
 
-    <section class="part hero" style="--bg:#0e2a28;--ink:#efe6d2">
-      <h1>Please do<br />not stir.</h1>
-      <Still shot="hero" id="him" first alt="MISO, a pale garlic bulb with a red half face, sits in a red glazed bowl of miso soup, his hands on the rim. From the top of his head grows a stalk with a ladle that holds one soybean. He looks at you from the side." />
-      <div class="over">
-        <p class="lead">MISO is a small household spirit. He lives in his own soup, and he was here first.</p>
-        <p class="go"><button type="button" class="bean live" id="stir">Stir him anyway</button><a class="word" href={`${base}playground/`}>Sit with him</a></p>
+  <main id="main">
+    <section class="act hero" id="top" data-act="top" style={`--ground:${ACTS.top.ground};--ink:${ACTS.top.ink}`}>
+      <h1 class="sr-only">MISO</h1>
+      <div class="word" aria-hidden="true">
+        <svg class="letters" viewBox="12 118 428 200" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="round" stroke-linejoin="round">
+          <path class="letter" d="M37 291V189c0-31 15-46 37-46s37 15 37 46v96M111 189c0-31 15-46 37-46s37 15 37 46v102" />
+          <path class="letter" d="M262 189v102" />
+          <path class="letter" d="M413 171c-10-19-27-28-47-28-23 0-40 13-40 33 0 46 92 25 92 77 0 23-20 38-47 38-25 0-44-11-53-32" />
+        </svg>
+        <div class="spot" data-spot><img class="stand-in" {...still('top', true)} fetchpriority="high" /></div>
       </div>
-    </section>
-
-    <section class="part parts" id="parts" tabindex="-1" style="--bg:#efe6d2;--ink:#20140f">
-      <h2>All there is to him</h2>
-      <div class="diagram">
-        <picture><source type="image/avif" srcset={`${pic('parts', '_small.avif')} 760w, ${pic('parts', '.avif')} 1500w`} sizes="(max-width: 760px) 100vw, 60vw" /><img src={pic('parts', '.webp')} width="1500" height="1500" loading="lazy" decoding="async" alt="MISO from the front, whole." /></picture>
-        <svg class="leads" viewBox="0 0 1600 1000" aria-hidden="true">{PARTS.map((p, i) => {
-          const q = pointIn('lines', p.at), x = 300 + q.x * 1000, y = q.y * 1000, sx = p.side === 'left' ? 395 : 1205, sy = p.row === 1 ? 300 : 690
-          return <g style={`--i:${i}`}><path pathLength="1" d={`M${sx} ${sy} C${(sx + x) / 2} ${sy} ${(sx + x) / 2} ${y} ${x.toFixed(1)} ${y.toFixed(1)}`} /><circle cx={x.toFixed(1)} cy={y.toFixed(1)} r="8" /></g>
-        })}</svg>
-        <dl>{PARTS.map((p) => <div class={`${p.side} row${p.row}`}><dt>{p.name}</dt><dd>{p.text}</dd></div>)}</dl>
-      </div>
-      <div class="walk">
-        <p><span class="big">No feet.</span><span class="lead">When he wants to be elsewhere he walks the bowl there, edge by edge, soup and all.</span></p>
-        <picture id="walker"><source type="image/avif" srcset={pic('walk', '.avif')} /><img src={pic('walk', '.webp')} width="720" height="720" loading="lazy" decoding="async" alt="MISO leans his bowl on the edge of its foot ring and turns it, to get somewhere else." /></picture>
-      </div>
-    </section>
-
-    <section class="part acts" id="acts" style="--bg:#5a6321;--ink:#f4ecd9">
-      <h2>What he does all day</h2>
-      <div class="saying">
-        <p class="verbs">{CLIPS.map((c) => <><span class="one"><a href={`${base}playground/?act=${c.id}`} data-act={c.id} data-line={c.line} data-long={c.frames / 24} aria-current={c.id === first.id ? 'true' : undefined}>{c.name}</a>.</span>{' '}</>)}</p>
-        <div class="stage">
-          <picture id="actor"><source type="image/avif" srcset={pic(`act-${first.id}`, '.avif')} /><img src={pic(`act-${first.id}`, '.webp')} width="720" height="720" loading="lazy" decoding="async" alt={first.still!.alt} /></picture>
-          <p class="lead" id="line" aria-live="polite">{first.line}</p>
+      <div class="intro">
+        <p class="lead">A small kitchen being.<br />He lives in your soup.</p>
+        <div class="go">
+          <a class="press" href={`${base}studio/`}>Play with him</a>
+          <a class="link" href="#who">Meet him first</a>
         </div>
       </div>
     </section>
 
-    <section class="part matter" id="matter" style="--bg:#20140f;--ink:#efe6d2">
-      <h2>Look, but keep<br />your spoon to yourself</h2>
-      <ol>{MATTER.map((m, i) => <li class={`m${i + 1}`}><Plate {...m} /></li>)}</ol>
+    <section class="act who" id="who" data-act="who" style={`--ground:${ACTS.who.ground};--ink:${ACTS.who.ink}`}>
+      <div class="front">
+        <h2 data-split>Part garlic, part ladle, entirely at home.</h2>
+      </div>
+      <div class="spot" data-spot><img class="stand-in" {...still('who')} /></div>
+      <ul class="parts">
+        <li data-lead="stalk_5" data-beside="0,0,0" data-rise><h3>The stalk</h3><p>It kept growing with nothing to hold, so it bent over and hardened into a ladle.</p></li>
+        <li data-lead="eye_R" data-beside="-0.05,0,0.03" data-rise><h3>The mark</h3><p>Red miso dripped on him once. He never washed it off.</p></li>
+        <li data-lead="bean" data-beside="0.03,0,0" data-rise><h3>The bean</h3><p>One soybean. His. More on that later.</p></li>
+        <li data-lead="foot_R" data-beside="-0.02,-0.05,-0.025" data-rise><h3>The feet</h3><p>Two roots with three toes each. Good for short walks and quick exits.</p></li>
+      </ul>
     </section>
 
-    <section class="part baths" id="baths" style={`--bg:${EDITIONS[0].ground};--ink:${EDITIONS[0].type}`}>
-      <div class="ground" aria-hidden="true"><i class="lash"></i><i class="lid"></i></div>
-      <div class="tub">{EDITIONS.map((e, i) => <picture class:list={{ on: i === 0 }} data-tub={e.id}><source type="image/avif" srcset={`${pic(`bath-${e.id}`, '_small.avif')} 760w, ${pic(`bath-${e.id}`, '.avif')} 1100w`} sizes="(max-aspect-ratio: 1/1) 100vw, 62vw" /><img src={pic(`bath-${e.id}`, '.webp')} width="1100" height="1100" loading="lazy" decoding="async" alt={`MISO in the ${e.name.toLowerCase()} bath.`} /></picture>)}</div>
-      <div class="over">
-        <h2>Six baths</h2>
-        <div role="radiogroup" aria-label="Bath" class="names">
-          {EDITIONS.map((e, i) => (
-            <label style={`--dye:${e.mark};--clay:${e.body}`}>
-              <input type="radio" name="bath" value={e.id} data-ground={e.ground} data-type={e.type} checked={i === 0} /><span class="name">{e.name}</span><span class="note">{e.note}</span>
-            </label>
-          ))}
-        </div>
+    <section class="act moods" id="moods" data-act="moods" style={`--ground:${ACTS.moods.ground};--ink:${ACTS.moods.ink}`}>
+      <h2 data-split>Go on, ask him how he is.</h2>
+      <div class="spot" data-spot><img class="stand-in" {...still('moods')} /></div>
+      <div class="words" role="group" aria-label="Moods">
+        {moods.map(([word, move]) => <button type="button" data-mood={move} data-line={line(move)} aria-pressed="false">{word}</button>)}
+      </div>
+      <p class="said" id="said" aria-live="polite">Pick a word and watch his face.</p>
+    </section>
+
+    <section class="story" id="story" aria-label="Where he comes from">
+      <div class="act step" data-act="shelf" style={`--ground:${ACTS.shelf.ground};--ink:${ACTS.shelf.ink}`}>
+        <div class="tell"><h2 data-split>A bulb of garlic lived on the shelf above the barrels.</h2><p data-rise>It was warm there and it smelled of cedar. One winter evening it nodded off, and rolled.</p></div>
+        <div class="spot" data-spot><img class="stand-in" {...still('shelf')} /></div>
+      </div>
+      <div class="act step turned" data-act="barrel" style={`--ground:${ACTS.barrel.ground};--ink:${ACTS.barrel.ink}`}>
+        <div class="tell"><h2 data-split>Miso is beans, salt, koji and a great deal of waiting.</h2><p data-rise>They put the lid on and the stones on the lid. For a year nobody looked, so nobody knew.</p></div>
+        <div class="spot" data-spot><img class="stand-in" {...still('barrel')} /></div>
+      </div>
+      <div class="act step" data-act="bean" style={`--ground:${ACTS.bean.ground};--ink:${ACTS.bean.ink}`}>
+        <div class="tell"><h2 data-split>Then somebody lifted the lid, and somebody looked back.</h2><p data-rise>The beans had become miso. The garlic had become him. One bean was still whole. He had been holding it the entire time.</p></div>
+        <div class="spot" data-spot><img class="stand-in" {...still('bean')} /></div>
       </div>
     </section>
 
-    <section class="part box" id="box" style="--bg:#d9951a;--ink:#20140f">
-      <h2>He comes in a box. He did&nbsp;not ask for one.</h2>
-      <ol>{BOX.map((m, i) => <li class={`b${i + 1}`}><Plate {...m} /></li>)}</ol>
-      <figure class="fit">
-        <div class="cut"><Plate file="box-fit.jpg" alt="The box cut open from the front. He sits on a stand, his ladle just under the lid." text="" /></div>
-        <figcaption>
-          <h3>He fits. Just.</h3>
-          <p>{box.left} cm of air on either side, {box.above} cm over the stalk. The bowl sits in a tray, so he cannot rock himself to sleep on the way.</p>
-          <dl><div><dt>Box</dt><dd>{box.outside[0]} × {box.outside[1]} × {box.outside[2]} cm</dd></div><div><dt>Him</dt><dd>{wide} × {deep} × {tall} cm</dd></div><div><dt>Print</dt><dd>four colours, wrap and lid</dd></div></dl>
-          <p class="note">The box is a drawing, like him. Nothing has been made or can be ordered.</p>
-        </figcaption>
-      </figure>
+    <section class="act soup" id="soup" data-act="soup" style={`--ground:${ACTS.soup.ground};--ink:${ACTS.soup.ink}`}>
+      <div class="top"><h2 data-split>Put a finger in it.</h2><p class="lead" data-rise>Draw through the broth, tap him, tap everything. Seven things answer back.</p></div>
+      <div class="spot touch" data-spot id="touch"><img class="stand-in" {...still('soup')} /></div>
+      <ul class="finds" aria-label="Things to tap">{finds.map(([id, name]) => <li><button type="button" data-find={id} aria-label={`Tap ${name}`}><i></i><span>{name}</span></button></li>)}</ul>
     </section>
 
-    <section class="part sheet" id="facts" style="--bg:#efe6d2;--ink:#20140f">
-      <h2>For the record</h2>
-      <dl>{sheet.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-    </section>
-
-    <section class="part plates" id="plates" style="--bg:#0b1413;--ink:#efe6d2">
-      <h2>Plates</h2>
-      <ol>{GALLERY.map((m, i) => <li class={`p${i + 1}`}><Plate {...m} /></li>)}</ol>
-    </section>
-
-    <section class="part doors" style="--bg:#a92f14;--ink:#f7efdf">
-      <a class="door play" href={`${base}playground/`}>
-        <picture><source type="image/avif" srcset={`${pic('sit', '_small.avif')} 760w, ${pic('sit', '.avif')} 1500w`} sizes="(max-width: 900px) 100vw, 50vw" /><img src={pic('sit', '.webp')} width="1500" height="1500" loading="lazy" decoding="async" alt="" /></picture>
-        <span class="big">Sit with him</span><span class="lead">Turn him round, pull his strings, put a finger in his soup. He will put up with it.</span>
-      </a>
-      <a class="door making" href={`${base}process/`}>
-        <picture><source type="image/avif" srcset={`${pic('bones', '_small.avif')} 760w, ${pic('bones', '.avif')} 1500w`} sizes="(max-width: 900px) 100vw, 50vw" /><img src={pic('bones', '.webp')} width="1500" height="1500" loading="lazy" decoding="async" alt="" /></picture>
-        <span class="big">How he got into the bowl</span><span class="lead">Thirteen silhouettes, one skin, seventy-five bones, and a box. With the wrong turns.</span>
-      </a>
-    </section>
-
-    <footer class="part foot" style="--bg:#0e2a28;--ink:#efe6d2">
-      <picture class="asleep"><source type="image/avif" srcset={pic('end', '_small.avif')} /><img src={pic('end', '_small.webp')} width="760" height="760" loading="lazy" decoding="async" alt="MISO, sunk to his lower lip, eyes shut." /></picture>
-      <h2>He has<br />gone under</h2>
-      <div class="columns">
-        <div><h3>Take home</h3><ul>
-          <li><a href={release}>Model, GLB, {facts.clips.length} clips</a></li><li><a href={release}>Blender scene with rig, lights and box</a></li><li><a href={release}>Film and pictures</a></li><li><a href={repo}>The scripts that build all of it</a></li>
-        </ul></div>
-        <div><h3>Terms</h3><p class="note">The character, the model, the box and the pictures are for looking, learning and private use; everything else needs permission. The code of this page is MIT. <a href={`${repo}/blob/main/LICENSE-ARTWORK.md`}>Artwork terms</a>, <a href={`${base}credits/`}>credits and licences</a>.</p></div>
-        <div><h3>Him</h3><p class="note">MISO / 01 is a digital sculpture. No object has been made, and nothing here says it could be printed as it is. Version 3.1.0, 2026. <a href={`${repo}/releases`}>Earlier versions</a></p></div>
+    <section class="solid bath" id="bowl">
+      <Wave class="text-indigo" />
+      <div class="pic"><Picture src={bath} formats={['avif', 'webp']} widths={[700, 1100, 1700, 2200]} sizes="(width < 64rem) 130vw, 72vw" alt="A deep blue bowl with white wave lines, full of clouded broth, tofu, spring onion and seaweed" /></div>
+      <div class="text">
+        <h2 data-split>To you it is a bowl. To him it is a bath.</h2>
+        <p class="lead" data-rise>The lip is rounded where his arms rest. The wall leans out so that he can lean back. The floor is flat, because he stands.</p>
+        <figure data-rise>
+          <svg class="cut" viewBox="-430 50 860 460" aria-label={`Section through the bowl: ${section.wide} centimetres wide, ${section.high} centimetres high`} role="img">
+            <path d={`M-352 ${section.broth}H352`} stroke-dasharray="3 13" />
+            <polygon points={section.points} />
+            <path d={`M-${section.rim} 468v24M${section.rim} 468v24M-${section.rim} 480H${section.rim}`} class="thin" />
+            <text x="0" y="466">{section.wide} cm</text>
+            <path d={`M404 ${section.top}h16M404 ${section.foot}h16M412 ${section.top}V${section.foot}`} class="thin" />
+            <text x="396" y="250" transform="rotate(-90 396 250)">{section.high} cm</text>
+          </svg>
+          <figcaption>Cut through the middle. The dotted line is as far as the broth comes, and as far as he does.</figcaption>
+        </figure>
       </div>
-    </footer>
+    </section>
+
+    <section class="solid pantry" id="pantry" aria-labelledby="pantry-title">
+      <Wave class="text-[#a9c5dc]" />
+      <div class="gutter"><h2 id="pantry-title" data-split>Others who live in this kitchen</h2></div>
+      <div class="board" id="table" tabindex="0" role="group" aria-label="Seven ingredients, scroll sideways">
+        <ul>{PANTRY.map((p, i) => <li style={`--i:${i}`}><svg viewBox="0 0 200 180" fill="none" aria-hidden="true" set:html={p.art} /><h3>{p.name}</h3><p>{p.line}</p></li>)}</ul>
+      </div>
+    </section>
+
+    <section class="solid best" id="moves" aria-labelledby="moves-title">
+      <Wave class="text-rice" />
+      <div class="gutter head"><h2 id="moves-title" data-split>Sixty-eight things he does when you look, and one or two when you do not</h2></div>
+      <ul class="mosaic gutter">
+        {best.map(([n, area]) => <li class={`area-${area}`} data-rise><a href={`${base}studio/#${n}`} class="tile" style={`--strip:url(${base}moves/${n}_s.webp)`}>
+          <img src={`${base}moves/${n}.webp`} width="320" height="320" loading="lazy" decoding="async" alt="" /><i class="strip" aria-hidden="true"></i>
+          <span><b>{spoken(n)}</b><small>{line(n)}</small></span></a></li>)}
+        <li class="area-h" data-rise><a class="tile all" href={`${base}studio/`}><b>All {library.length}</b><small>are in the Studio</small></a></li>
+      </ul>
+    </section>
+
+    <section class="act bowls" id="bowls" data-act="bowls" style={`--ground:${ACTS.bowls.ground};--ink:${ACTS.bowls.ink}`}>
+      <div class="names" id="name" aria-hidden="true"><span>{BOWLS[0].name}</span></div>
+      <div class="spot" data-spot><img class="stand-in" {...still('bowls')} /></div>
+      <div class="about"><h2>Eight baths</h2><p id="bowl-line" aria-live="polite"><b>{BOWLS[0].name}.</b> {BOWLS[0].line}</p><p class="make" id="bowl-make">{BOWLS[0].make}</p></div>
+      <div class="pick" role="radiogroup" aria-label="Bowl" id="pick">
+        {BOWLS.map((b, i) => <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-bowl={b.id} style={`--a:${b.ground};--b:${b.ink};--c:${b.inside}`} data-ground={ROOM[b.id].ground} data-ink={ROOM[b.id].ink} data-line={b.line} data-make={b.make}><Seal id={b.id} /><span>{b.name}</span></button>)}
+      </div>
+    </section>
+
+    <section class="solid matter" id="matter" aria-labelledby="matter-title">
+      <Wave class="text-[#f2b95a]" />
+      <div class="pan"><Picture src={shelf} formats={['avif', 'webp']} widths={[900, 1600, 2400, 3200]} sizes="(width < 48rem) 230vw, 100vw" alt="MISO stands in front of a row of eight different bowls" /></div>
+      <div class="gutter say"><h2 id="matter-title" data-split>He would look good on your shelf.</h2><p class="lead" data-rise>MISO / 01 is drawn like a collectible: sixteen centimetres from his toes to the top of the stalk, one bean, eight bowls. For now he is made of light and numbers only.</p></div>
+      <div class="close">
+        <figure class="c1"><Picture src={mark} formats={['avif', 'webp']} widths={[500, 900, 1500]} sizes="(width < 48rem) 100vw, 40vw" alt="Close view of his red eye mark and lacquered stalk" /><figcaption>Lacquer over skin. The edge is thinner, so it glows orange.</figcaption></figure>
+        <figure class="c2"><Picture src={bean} formats={['avif', 'webp']} widths={[500, 900, 1600]} sizes="(width < 48rem) 100vw, 55vw" alt="The ladle with one soybean in it" /><figcaption>Grown, not made: no rivets, no string.</figcaption></figure>
+        <figure class="c3"><Picture src={rope} formats={['avif', 'webp']} widths={[500, 800, 1200]} sizes="(width < 48rem) 50vw, 26vw" alt="A rope pressed into the red clay of the barrel bowl" /><figcaption>Barrel. The rope is relief you could feel.</figcaption></figure>
+        <figure class="c4"><Picture src={seam} formats={['avif', 'webp']} widths={[500, 800, 1600]} sizes="(width < 48rem) 50vw, 30vw" alt="A gold seam between old white glaze and a blue shard" /><figcaption>Mended. The blue piece came from another bowl.</figcaption></figure>
+        <figure class="c5"><Picture src={feet} formats={['avif', 'webp']} widths={[500, 900, 1600]} sizes="(width < 48rem) 100vw, 40vw" alt="MISO from behind: he stands on tiptoe and looks over the rim of his own bowl" /><figcaption>On tiptoe, to see in.</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="act yours" id="yours" data-act="yours" style={`--ground:${ACTS.yours.ground};--ink:${ACTS.yours.ink}`}>
+      <h2 data-split>Come and play.</h2>
+      <div class="spot" data-spot><img class="stand-in" {...still('yours')} /></div>
+      <div class="offer"><p class="lead" data-rise>Every move, every bowl, four broths and four lights. Turn him round, stop him in the air, start again.</p><a class="press" href={`${base}studio/`}>Open the Studio</a></div>
+    </section>
+
+    <section class="solid take" id="take" aria-labelledby="take-title">
+      <Wave class="text-rice" />
+      <div class="gutter cols">
+        <div><h2 id="take-title" data-split>Take him home</h2><p class="lead" data-rise>Free to open, to study and to put on your own screen. Not to publish or to sell. The code of this site is under the MIT licence, the character is not.</p><a class="link" href={`${base}credits/`}>All files, licences and credits</a></div>
+        <ul>{TAKE.filter((t) => t.first).map((t) => <li><a href={t.href} download={t.href.includes('github.com') ? undefined : ''}><b>{t.name}</b><span>{t.what}</span><em>{t.format}, {t.size}</em></a></li>)}</ul>
+      </div>
+    </section>
+
+    <section class="act end" id="end" data-act="end" style={`--ground:${ACTS.end.ground};--ink:${ACTS.end.ink}`}>
+      <div class="spot" data-spot><img class="stand-in" {...still('end')} /></div>
+      <footer>
+        <a href="#top" aria-label="MISO, back to the top"><Wordmark class="big" /></a>
+        <div><p class="lead">Come back while it is hot.</p>
+        <ul><li><a class="link" href={`${base}studio/`}>Studio</a></li><li><a class="link" href={`${base}credits/`}>Downloads and credits</a></li><li><a class="link" href="https://github.com/jmjhocquard/miso-01">Source on GitHub</a></li></ul>
+        <p class="note">MISO / 01, 2026. An original character. No part of him belongs to a brand, a series or a soup company.</p></div>
+      </footer>
+    </section>
   </main>
-  <script>import '../page/home'</script>
-</Page>
+  <script>
+    import '../page/landing'
+  </script>
+</Base>
+<style>
+  .room { position: fixed; inset: 0; z-index: 0; background: var(--room, #e9b044); }
+  /* the tallest window, so that the bar of a phone browser does not change its size while one scrolls */
+  #stage { position: fixed; z-index: 2; inset: 0 0 auto; width: 100%; height: 100lvh; pointer-events: none; visibility: hidden; }
+  :global(.live) #stage { visibility: visible; }
+  #leads { position: fixed; z-index: 3; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; opacity: 0; }
+  .act { position: relative; min-height: 100svh; color: var(--ink); overflow-x: clip; }
+  .act > :global(:not(.sr-only)) { position: relative; z-index: 3; }
+  .act > .spot { z-index: 1; }
+  .solid { position: relative; z-index: 5; }
+  .spot { position: relative; container-type: size; }
+  .stand-in { position: absolute; left: 50%; top: 50%; translate: -50% -50%; height: calc(min(100cqh, 112cqw) * var(--part)); width: auto; max-width: none; aspect-ratio: 1; }
+  :global(.live) .stand-in { visibility: hidden; }
+  /* without the live picture every scene brings its own ground */
+  :global(html:not(.live)) .act { background: var(--ground); }
+  :global(.live) .act { color: var(--now); }
+  .act :global(.veiled) { filter: opacity(var(--veil)); }
+  :global(html) { transition: --now 0.5s; }
+  h2 { font-size: var(--text-head); line-height: var(--text-head--line-height); }
+  h2 :global(.split-line) { padding-block: 0.12em 0.2em; margin-block: -0.12em -0.2em; }
+  h2 :global(.split-line-mask) { padding-block: 0.12em 0.2em; margin-block: -0.12em -0.2em; }
+  .lead { font-size: var(--text-lead); line-height: var(--text-lead--line-height); }
+
+  /* 1. he is the last letter of his name */
+  .hero { display: grid; grid-template-rows: 1fr auto; padding: 5.5rem var(--gutter) max(1.6rem, env(safe-area-inset-bottom)); height: 100svh; min-height: 34rem; max-height: 72rem; }
+  .word { display: flex; align-items: flex-end; justify-content: center; z-index: auto !important; min-height: 0; }
+  .letters { flex: none; height: min(100% - 14vh, 28.5vw); aspect-ratio: 428 / 200; width: auto; overflow: visible; z-index: 1; position: relative; }
+  .word .spot { flex: none; width: min(32vw, 68vh); height: min(100%, 44vw); margin-left: -0.4vw; margin-bottom: -2.2vw; }
+  .intro { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; padding-top: clamp(2.4rem, 6vh, 4rem); }
+  .intro .lead { font-family: var(--font-display); font-size: var(--text-title); line-height: 1.12; }
+  .go { display: flex; align-items: center; gap: 1.6rem; white-space: nowrap; }
+
+  /* 2. parts */
+  .who { display: grid; grid-template: "h h h" auto "l s r" 1fr / minmax(12rem, 1fr) minmax(0, 1.7fr) minmax(12rem, 1fr); gap: 0 2rem; padding: 6.5rem var(--gutter) 3.5rem; min-height: max(100svh, 46rem); }
+  .who .front { grid-area: h; }
+  .who h2 { max-width: 13em; }
+  .who .spot { grid-area: s; }
+  .parts { display: contents; }
+  .parts li { max-width: 17rem; }
+  .parts h3 { font-size: var(--text-title); line-height: 1.1; margin-bottom: 0.4rem; }
+  .parts li:nth-child(1) { grid-area: r; align-self: start; justify-self: end; margin-top: 1svh; }
+  .parts li:nth-child(2) { grid-area: l; align-self: start; margin-top: 15svh; }
+  .parts li:nth-child(3) { grid-area: r; align-self: start; justify-self: end; margin-top: 19svh; }
+  .parts li:nth-child(4) { grid-area: l; align-self: end; margin-bottom: 2svh; }
+
+  /* 3. moods */
+  .moods { display: grid; grid-template: "h s" auto "w s" auto "p s" auto / minmax(0, 1.32fr) minmax(0, 1fr); align-content: center; column-gap: 2rem; padding: 6rem var(--gutter) 3rem; }
+  .moods h2 { grid-area: h; max-width: 12ch; font-size: var(--text-title); }
+  .moods .spot { grid-area: s; min-height: min(78svh, 44rem); }
+  .words { grid-area: w; display: flex; flex-wrap: wrap; align-content: center; gap: 0 0.5em; margin-top: 1.4rem; font: 400 clamp(2rem, min(4.7vw, 9.4svh), 5.6rem) / 1.13 var(--font-display); }
+  .words button { position: relative; padding: 0 0.04em 0.06em; transition: color 0.2s, translate 0.3s var(--ease-plop); }
+  .words button::after { content: ""; position: absolute; left: 0.04em; right: 0.04em; bottom: 0.06em; height: 0.1em; border-radius: 1em; background: var(--color-lacquer); scale: 0 1; transform-origin: left; transition: scale 0.4s var(--ease-settle); }
+  @media (hover: hover) { .words button:hover { color: var(--color-ember); translate: 0 -0.05em; } }
+  .words button[aria-pressed="true"] { color: var(--color-ember); }
+  .words button[aria-pressed="true"]::after { scale: 1 1; }
+  .said { grid-area: p; min-height: 2.9em; padding-top: 1.2rem; font-size: var(--text-lead); max-width: 32ch; }
+
+  /* 4. story */
+  .step { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 3rem; min-height: 125svh; padding: 6rem var(--gutter); }
+  .step .spot { height: 84svh; }
+  .step.turned .tell { order: 2; }
+  .tell { max-width: 38rem; }
+  .tell p { margin-top: 1.5rem; max-width: 30rem; font-size: var(--text-lead); line-height: 1.5; opacity: 0.88; }
+
+  /* 5. soup */
+  .soup { display: grid; grid-template-rows: auto 1fr auto; padding: 6rem var(--gutter) calc(clamp(1.6rem, 4.2vw, 4rem) + 0.6rem); min-height: max(100svh, 40rem); }
+  .soup .top { display: flex; align-items: start; justify-content: space-between; gap: 1rem 3rem; flex-wrap: wrap; height: 8rem; }
+  .soup h2 { max-width: 6.2em; }
+  .soup .top .lead { max-width: 24rem; }
+  .soup .spot { min-height: 24rem; margin-top: -4rem; pointer-events: auto; touch-action: pan-y; z-index: 3; }
+  .finds { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 0.4rem; }
+  .finds button { display: flex; align-items: center; gap: 0.55rem; min-height: 2.75rem; padding: 0.3rem 0.8rem; font-weight: 600; border-radius: 1rem; }
+  .finds i { width: 1.05rem; height: 0.85rem; border-radius: 50%; border: 2px solid; transition: background-color 0.3s, scale 0.4s var(--ease-plop); }
+  .finds button.found i { background: var(--color-rice); scale: 1.25; }
+  @media (hover: hover) { .finds button:hover i { background: rgb(251 245 230 / 0.6); } }
+
+  /* 6. bath */
+  .bath { background: var(--color-indigo); color: var(--color-rice); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; min-height: 115svh; padding-block: 7rem; }
+  .bath .pic { grid-area: 1 / 1 / 2 / 3; margin-left: -9vw; width: 72vw; -webkit-mask: radial-gradient(closest-side, #000 74%, transparent 99%); mask: radial-gradient(closest-side, #000 74%, transparent 99%); }
+  .bath .pic :global(img) { width: 100%; height: auto; }
+  .bath .text { grid-area: 1 / 2 / 2 / 3; position: relative; padding: 0 var(--gutter) 0 4vw; }
+  .bath .lead { margin-top: 1.6rem; max-width: 29rem; }
+  .cut { margin-top: 2.4rem; width: min(100%, 27rem); fill: none; stroke: currentColor; stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; overflow: visible; }
+  .cut polygon { fill: var(--color-rice); stroke: none; }
+  .cut .thin { stroke-width: 4; }
+  .cut text { fill: currentColor; stroke: none; font: 600 30px var(--font-sans); text-anchor: middle; }
+  figcaption { font-size: 0.9375rem; line-height: 1.45; }
+  .bath figcaption { margin-top: 0.9rem; max-width: 24rem; }
+
+  /* 7. pantry */
+  .pantry { background: #a9c5dc; padding: 6rem 0 3.4rem; }
+  .pantry h2 { max-width: 14ch; }
+  .board { margin-top: 1.4rem; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--color-amber) transparent; padding-bottom: 1.2rem; }
+  .board ul { display: flex; width: max-content; gap: clamp(1.4rem, 3.4vw, 3.6rem); padding-inline: var(--gutter); background: linear-gradient(var(--color-soot), var(--color-soot)) 0 calc(var(--w) * 0.978) / 100% 5px no-repeat; }
+  .board { --w: clamp(10.5rem, 20.5vw, 19rem); }
+  .board li { width: var(--w); }
+  .board svg { width: 100%; aspect-ratio: 200 / 180; overflow: visible; margin-top: calc(var(--w) * 0.0984); transform-origin: 50% 98%; rotate: var(--lean, 0deg); }
+  .board h3 { margin-top: 1.5rem; font-size: 1.625rem; line-height: 1.1; }
+  .board p { margin-top: 0.4rem; line-height: 1.5; }
+
+  /* 8. mosaic */
+  .best { background: var(--color-rice); padding: 5.5rem 0 7rem; }
+  .best h2 { max-width: 21ch; font-size: clamp(2rem, 1.3rem + 3vw, 4rem); line-height: 1.02; }
+  .mosaic { display: grid; gap: clamp(0.6rem, 1.2vw, 1.1rem); margin-top: 2.6rem; grid-template: "a a b c c" clamp(9rem, 19vw, 19rem) "a a d c c" clamp(9rem, 19vw, 19rem) "e f f g h" clamp(9rem, 21vw, 21rem) / 1fr 1fr 1.15fr 1fr 1fr; }
+  .area-a { grid-area: a; --t: var(--color-celadon); } .area-b { grid-area: b; --t: #f3d48e; } .area-c { grid-area: c; --t: #f3e6cc; } .area-d { grid-area: d; --t: #9fbcd6; } .area-e { grid-area: e; --t: #f3d48e; } .area-f { grid-area: f; --t: #7fa3c4; } .area-g { grid-area: g; --t: var(--color-celadon); } .area-h { grid-area: h; }
+  .tile { position: relative; display: block; height: 100%; overflow: hidden; border-radius: var(--radius-tile); background: var(--t); color: var(--color-soot); }
+  .tile img, .strip { position: absolute; left: 50%; top: 40%; translate: -50% -50%; height: 100%; width: auto; aspect-ratio: 1; max-width: none; transition: scale 0.5s var(--ease-settle); }
+  .area-a img, .area-a .strip, .area-c img, .area-c .strip { height: 92%; }
+  /* the shadow on the table fades out before the picture ends */
+  .tile img, .strip { -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 6%, #000 80%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 6%, #000 80%, transparent); mask-composite: intersect; }
+  .strip { opacity: 0; }
+  .strip:global(.ready) { background: var(--strip) 0 0 / 800% 100%; }
+  .tile span { position: absolute; inset: auto 0 0; padding: 0.8rem 1.1rem 1rem; }
+  .tile b { display: block; font: 400 clamp(1.125rem, 1.7vw, 1.625rem) / 1.1 var(--font-display); }
+  .tile small { display: block; margin-top: 0.25rem; font-size: var(--text-note); line-height: 1.35; font-weight: 500; }
+  .area-b small, .area-d small, .area-e small, .area-g small { display: none; }
+  .tile:is(:hover, :focus-visible, :global(.near)) .strip:global(.ready) { opacity: 1; animation: film 1.35s steps(8, jump-none) infinite; }
+  .tile:is(:hover, :focus-visible, :global(.near)):has(:global(.ready)) img { opacity: 0; }
+  @keyframes film { to { background-position: 100% 0; } }
+  .all { background: #c93d25; color: var(--color-rice); display: grid; place-content: center; text-align: center; }
+  .all b { font-size: clamp(2rem, 4vw, 3.8rem); }
+  .all small { display: block !important; font-size: 1rem; }
+
+  /* 9. bowls */
+  .bowls { display: grid; grid-template: "s" 1fr "p" auto / 1fr; min-height: max(100svh, 42rem); padding: 4rem 0 calc(clamp(1.6rem, 4.2vw, 4rem) + 0.4rem); overflow: clip; }
+  .bowls .names { position: absolute; inset: 0 0 auto; padding-top: max(3.2rem, 7svh); z-index: 1; text-align: center; font: 400 clamp(4rem, min(24vw, 46svh), 27rem) / 1 var(--font-display); white-space: nowrap; overflow-x: clip; }
+  .names :global(span) { display: inline-block; }
+  .bowls .spot { grid-area: s; margin-top: 13svh; min-height: 22rem; }
+  .about { position: absolute !important; left: var(--gutter); bottom: 14rem; max-width: 19rem; }
+  .about h2 { font-size: var(--text-title); line-height: 1.1; margin-bottom: 0.7rem; }
+  .make { margin-top: 0.5rem; font-size: 1rem; }
+  .pick { grid-area: p; display: grid; grid-template-columns: repeat(8, minmax(0, 6.2rem)); justify-content: center; gap: 0.3rem; padding: 0.8rem var(--gutter); }
+  .pick button { display: grid; justify-items: center; gap: 0.35rem; padding: 0.5rem 0.2rem; font-weight: 600; font-size: 0.9375rem; border-radius: 1rem; }
+  .pick :global(.seal) { width: 3.9rem; height: 3.9rem; padding: 0.8rem; border-radius: 1rem 1rem 1.95rem 1.95rem; background: var(--a); color: var(--b); box-shadow: 0 0 0 0 transparent; transition: translate 0.35s var(--ease-plop), box-shadow 0.25s; }
+  @media (hover: hover) { .pick button:hover :global(.seal) { translate: 0 -5px; } }
+  .pick button[aria-checked="true"] :global(.seal) { translate: 0 -5px; box-shadow: 0 0 0 3px var(--ground), 0 0 0 6px currentColor; }
+  .pick button[aria-checked="true"] span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+
+  /* 10. matter */
+  .matter { background: #f4c067; color: var(--color-soot); }
+  .pan { overflow: hidden; }
+  .pan::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 76%, #f4c067); }
+  .pan { position: relative; }
+  .pan :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 3200 / 1010; object-fit: cover; object-position: 50% 45%; }
+  .say { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.5rem 4rem; align-items: end; padding-block: 1rem 5rem; }
+  .close { display: grid; grid-template: "a b b" auto "a c d" auto "e e d" auto / 1.25fr 0.95fr 1.05fr; background: var(--color-soot); color: var(--color-rice); gap: 0; }
+  .close figure { position: relative; overflow: hidden; min-height: clamp(14rem, 27vw, 30rem); }
+  .close :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .close figcaption { position: absolute; left: 0; bottom: 0; max-width: 17rem; padding: 0.7rem 1rem 0.8rem; border-radius: 0 1rem 0 0; background: var(--color-rice); color: var(--color-soot); font-weight: 550; }
+  .c1 { grid-area: a; } .c2 { grid-area: b; } .c3 { grid-area: c; } .c4 { grid-area: d; } .c5 { grid-area: e; }
+  .c5 :global(img) { object-position: 50% 100%; }
+
+  /* 11. invitation */
+  .yours { display: grid; justify-items: center; grid-template-rows: auto 1fr auto; padding: max(6rem, 11svh) var(--gutter) calc(clamp(1.6rem, 4.2vw, 4rem) + 1.2rem); min-height: max(100svh, 40rem); overflow: clip; }
+  .yours h2 { z-index: 1; font-size: min(10.6vw, 15rem); line-height: 0.88; text-align: center; white-space: nowrap; }
+  .yours .spot { width: 100%; min-height: 22rem; margin-top: 1.4vw; }
+  .offer { display: flex; align-items: center; gap: 1.5rem 3rem; max-width: 60rem; }
+  .offer .press { flex: none; }
+
+  /* 12. take away */
+  .take { background: var(--color-rice); padding: 6rem 0; }
+  .cols { display: grid; grid-template-columns: 1fr 1.35fr; gap: 3rem 6vw; }
+  .cols .lead { margin: 1.4rem 0 1.6rem; max-width: 27rem; }
+  .take li a { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1.5rem; padding: 1.15rem 0.2rem 1.2rem; border-top: 3px solid; transition: padding 0.3s var(--ease-settle), background-color 0.2s; }
+  .take li:last-child a { border-bottom: 3px solid; }
+  @media (hover: hover) { .take li a:hover { background: var(--color-honey); padding-inline: 1.1rem; } }
+  .take b { font: 400 var(--text-title) / 1.1 var(--font-display); }
+  .take span { grid-column: 1; }
+  .take em { grid-area: 1 / 2 / 3 / 3; align-self: center; font-style: normal; font-weight: 600; white-space: nowrap; }
+
+  /* 13. end */
+  .end { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(19rem, 1fr); grid-template-rows: 1fr auto; gap: 1rem 5vw; min-height: max(100svh, 40rem); padding: 6rem var(--gutter) 2.4rem; }
+  .end .spot { grid-area: 1 / 2; min-height: 20rem; }
+  footer { display: contents; }
+  footer > a { grid-area: 1 / 1 / 3 / 2; align-self: end; }
+  footer > div { grid-area: 2 / 2; }
+  .big { width: 100%; height: auto; }
+  footer ul { display: flex; flex-wrap: wrap; gap: 0.6rem 1.5rem; margin: 1rem 0; }
+  footer .note { max-width: 24rem; font-size: var(--text-note); line-height: 1.5; }
+  footer .lead { font-family: var(--font-display); }
+
+  /* ------------------------------------------------------------ between: tablets, small laptops */
+  @media (width < 64rem) {
+    .who { grid-template: "h h" auto "s s" auto / 1fr 1fr; gap: 1.6rem 1.4rem; }
+    .who { padding-top: 5.5rem; }
+    .who .spot { min-height: 50svh; }
+    .parts li:nth-child(n) { grid-area: auto; margin: 0; align-self: start; justify-self: start; }
+    .moods { grid-template: "h" auto "s" auto "w" auto "p" auto / 1fr; }
+    .moods .spot { min-height: 52svh; }
+    .words { justify-content: center; font-size: clamp(2rem, 7.4vw, 4rem); }
+    .said { text-align: center; justify-self: center; }
+    .bath { grid-template-columns: minmax(0, 1fr); padding-top: 1rem; }
+    .bath .pic, .bath .text { grid-area: auto; }
+    .bath { overflow-x: clip; }
+    .bath .pic { width: 130vw; margin-left: -22vw; }
+    .bath .text { padding-inline: var(--gutter); margin-top: -3rem; }
+    .mosaic { grid-template: "a a" 60vw "b d" 45vw "c c" 60vw "e g" 45vw "f f" 52vw "h h" 9rem / 1fr 1fr; }
+    .say { grid-template-columns: 1fr; }
+    .cols { grid-template-columns: 1fr; }
+    .bowls .names { inset-block-start: 9svh; }
+    .about { position: static !important; padding-inline: var(--gutter); max-width: 34rem; }
+    .bowls { grid-template: "s" 1fr "a" auto "p" auto / 1fr; }
+    .end { display: flex; flex-direction: column; }
+    .end .spot { min-height: 46svh; }
+    footer > a { align-self: stretch; }
+  }
+  /* ------------------------------------------------------------ anything held upright: he stands below the words */
+  @media (width < 64rem) and (orientation: portrait) {
+    .hero { padding-top: 5rem; }
+    .word { flex-direction: column; align-items: stretch; justify-content: flex-start; }
+    .letters { height: auto; width: 100%; }
+    .word .spot { flex: 1; width: 100%; height: auto; min-height: 0; margin: -3svh 0 0; }
+    .step { grid-template-columns: 1fr; align-content: center; gap: 7svh; padding-block: 5rem; }
+    .step .spot { height: 50svh; }
+    .step.turned .tell { order: 0; }
+  }
+  /* ------------------------------------------------------------ phones held upright: a different page, not a smaller one */
+  @media (width < 48rem) and (orientation: portrait) {
+    .pick { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.1rem 0.2rem; }
+    .intro { flex-direction: column; align-items: stretch; padding-top: 0.6rem; gap: 1rem; }
+    .go { justify-content: space-between; }
+    .soup .top { height: auto; }
+    .soup h2 { max-width: none; }
+    .soup .spot { min-height: 50svh; margin-top: 1.1rem; }
+    .close { display: grid; grid-template: "a a" 118vw "b b" 76vw "c d" 62vw "e e" 70vw / 1fr 1fr; }
+    .close figcaption { max-width: 82%; }
+    .c3 figcaption, .c4 figcaption { max-width: 94%; font-size: 0.8125rem; }
+    .pan :global(img) { width: 230%; max-width: none; margin-left: -72%; }
+    .offer { flex-direction: column; align-items: stretch; text-align: left; }
+    .yours h2 { white-space: normal; font-size: 21vw; }
+    .yours .spot { min-height: 46svh; margin-top: 2vw; }
+    .take li a { grid-template-columns: 1fr; }
+    .take em { grid-area: auto; }
+    .finds { justify-content: flex-start; }
+  }
+  /* phones held sideways */
+  @media (height < 34rem) and (orientation: landscape) {
+    h2 { font-size: 2.1rem; }
+    .hero { min-height: 0; padding-top: 3.7rem; }
+    .letters { height: 80%; }
+    .word .spot { width: 44vh; height: 84%; margin-bottom: -3vh; }
+    .step { padding-block: 2rem; }
+    .soup { padding-top: 3.5rem; }
+    .soup .top { height: 5rem; }
+    .soup .top .lead { max-width: 12.5rem; font-size: 1.0625rem; }
+    .soup .spot { margin-top: -5rem; }
+    .bowls { min-height: 0; padding-top: 1rem; }
+    .bath { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-top: 5rem; }
+    .bath .pic { grid-area: 1 / 1 / 2 / 2; width: 58vw; margin-left: -13vw; }
+    .bath .text { grid-area: 1 / 2 / 2 / 3; margin-top: 0; padding-left: 2vw; }
+    .yours h2 { font-size: 9vw; }
+    .end footer > a { align-self: start; width: 46vw; }
+    .end .spot { margin-top: -3rem; }
+    .intro .lead { font-size: 1.25rem; }
+    .who, .moods { padding-top: 5rem; }
+    .moods { grid-template: "h s" auto "w s" 1fr "p s" auto / 1.2fr 1fr; }
+    .words { font-size: 1.9rem; justify-content: flex-start; }
+    .step .spot, .moods .spot, .bowls .spot, .soup .spot, .yours .spot, .end .spot { min-height: 84svh; }
+  }
+</style>

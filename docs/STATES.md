@@ -1,25 +1,34 @@
 # What he does next
 
-The figure in the playground is a small state machine (`web/src/stage/states.ts`, tested in `web/tests/states.test.ts`). It only decides. Fades, bones and soup are done elsewhere.
+`web/src/toy/player.ts` decides which one move is on and how the next one begins. There is never more than one move, and there is no moment without one.
 
-| State | Clips | Rank |
+## Three places
+
+Every move begins and ends in one of three places, in the same pose to within a millimetre:
+
+| Place | Rest | |
 |---|---|---|
-| loading | none | 9 |
-| rest | Soaks, Rocks himself, Nods off | 0 |
-| attention | Greets | 2 |
-| interaction | Sinks, Tests the water, Loses the bean, Wonders, Stretches, Sulks | 3 |
-| displacement | Makes room, Comes closer, Turns away, Hops, Grooves | 3 |
-| presentation | Serves, Cheers | 3 |
-| reaction | Startles | 5 |
-| return | a hop back to his place | 8 |
+| `bath` | `Soak` | In the bowl, hands on the rim |
+| `table` | `Stand` | Beside the bowl, on his feet |
+| `bed` | `Sleep` | In the bowl, head on the rim |
 
-**Who may ask.** A visitor (6) and his own whims (0). A wish starts at once if it outranks the state he is in; otherwise it is kept until he is free. Only the last wish is kept. While he is loading, nobody can ask.
+A move that begins somewhere else gets the way there first: `HopOut` before something on the table, `HopIn` before something in the bath. If he is more than half way through a move that changes the place, he counts as already there.
 
-**Rules**
-- Every clip begins and ends in the same pose, so any clip can follow any other without a fade. Only an interrupted clip is faded, in .28 seconds.
-- A fright cannot be interrupted during its first .6 seconds, and no clip ever starts again on top of itself: a visitor who asks for it again gets it once more when it is over.
-- If he is interrupted away from his place, he first hops home (state return) and then does what was asked. He never slides.
-- Whims come only while he soaks undisturbed: after 26 seconds he rocks himself, later he wonders, tests the water, nods off, stretches, loses the bean and grooves, always after a pause of up to a minute. There are none for visitors who asked for reduced motion, and none when *Let him react* is switched off.
-- With *Loop*, a clip that has played through starts again instead of going back to the bath. *Neutral* puts him at the first frame of the bath and holds him there.
-- A clip that is chosen by hand on the time line is set at once, and the soup is calmed so that it does not take the jump for a blow.
-- **Posing is outside of all this.** While the strings of the pose lab hold him, no clip has any weight. Leaving the pose lab starts the bath from its first frame.
+## Rules
+
+1. **The last wish counts.** A move that was asked for while files are still coming is dropped when another one is asked for.
+2. **He takes over from the pose he is in.** At the end of a move the next one starts at once. In the middle of one, both poses are mixed for .3 to .7 seconds. The longer the way, the longer it takes, and a long way is taken as a hop, so that he does not slide or pass through the wall of the bowl.
+3. **What happens in a move happens once.** Splashes, drops and steam are marks at a frame. They fire when the time passes them, not when somebody pulls the time line over them, and never after the move has been left.
+4. **Then he rests**, unless the move repeats.
+
+## Who asks
+
+| | |
+|---|---|
+| `visitor` | A click, a touch, a key, a choice in the Studio |
+| `page` | The part of the page that is being read |
+| `whim` | He himself. After 7 to 13 quiet seconds he does something that fits the part. Not when he was asked for less movement |
+
+## Always on top
+
+Breathing is part of the moves. Gaze is added on top of them: his eyes, then his head, follow the pointer while he rests. The broth, the steam and the drops are calculated live and do not know which move is on; they only see where he is.

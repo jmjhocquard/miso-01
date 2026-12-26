@@ -1,59 +1,68 @@
 # The rig
 
-Open the `.blend` in Blender 5.3, select `MISO_rig` and switch to Pose Mode. `L` is his left, on your right when he looks at you. The bones of the skeleton and the mechanism are in hidden bone collections; you only need the controls.
+96 joints. `L` is his left, on your right when he looks at you. One unit is 18.1 cm; he is 15.75 cm from his toes to the top of the stalk.
 
-| Control | What it does |
+| Part | Joints |
 |---|---|
-| `CTRL_root` | Moves everything, soup included |
-| `CTRL_bowl` | Moves the bowl with him in it. `rock_x` and `rock_y` (in degrees) tilt it on the edge of its foot ring: the point of contact stays on the floor by itself |
-| `CTRL_body` | The bulb inside the bowl: rise, sink, turn, lean. Scale it along its height to squash and stretch; the width follows, so the volume stays |
-| `CTRL_shoulder_L/R` | Lifts or lowers a shoulder |
-| `CTRL_hand_ik_L/R` | Places a hand. The arm follows, and `CTRL_elbow_L/R` says where the elbow points |
-| `CTRL_upper_fk`, `CTRL_fore_fk`, `CTRL_hand_fk`, each `_L/R` | Turn the arm joint by joint instead, with `ik` at 0 |
-| `CTRL_bend` | Bends the stalk as one piece |
-| `CTRL_ladle`, `CTRL_bean` | The ladle at the end of the stalk, and the bean in it |
-| `CTRL_gaze` | Where he looks |
-| `CTRL_face` | `blink`, `squint`, `droop` for each eye. `lids_follow` lets the lids go with the gaze |
-| `CTRL_mouth` | `open`, `smile`, `wide` |
-| `CTRL_pod_1`, `CTRL_pod_2` | The green pod on the rim |
-| `CTRL_broth`, `CTRL_shore`, `CTRL_float_0` to `5`, `CTRL_drop_0` to `4` | The soup: level and waves, the waterline around him, tofu, leek and seaweed, drops. The clips fill these from a simulation, see [technical notes](TECHNICAL.md#soup) |
+| `ground`, `miso` | The table, and where he stands on it |
+| `pelvis`, `belly`, `chest`, `torso` | Leaning, turning, squash and stretch |
+| `face` | Everything on the face hangs on it: `socket`, `eye`, `pupil`, two lids for each eye, brows, cheeks, eight points round the lips, `mouth`, `tongue` |
+| `stalk_1` to `stalk_8`, `ladle`, `bean` | One chain. The bean lies in the ladle or leaves it |
+| `shoulder`, `delt`, `delt2`, `upper`, `bend1`, `bend`, `bend2`, `fore`, `twist`, `wrist`, `hand`, three fingers and a thumb of two joints each | One arm |
+| `leg`, `foot`, `toes` | A foot stands on the table by itself; the leg follows |
+| `bowl`, `broth`, `float_0` to `float_7` | The bath and what swims in it |
 
-**Properties of a hand** (`CTRL_hand_ik_L/R`): `ik` 1 or 0; `space` decides what the hand stays with (0 the bowl, 1 his body, 2 the world); `curl_1` and `curl_2` bend the fingers at the root and at the middle; `spread`; `thumb`, `oppose`. There is no button that carries a pose over from `ik` 1 to 0: switch where he rests, or pose the arm again.
+## Pose him in Blender
 
-## What to know before you pose him
+Open `miso-01.blend` in Blender 5.3. Every move is an action of the skeleton **MISO rig**; choose one in the Action Editor. Markers in an action name what happens there.
 
-- **He is a bulb in a rigid bowl.** Nothing bends the bowl and nothing passes through it. At rest his stem stands on the floor of the bowl. He can rise by about .10 and sink by about .06 (one unit is 18.1 cm; at rest he is 17 cm tall, ladle included).
-- **A hand on the rim is already closed.** More curl drives the fingertips through the wall. Bend the fingers further only while the hand is in the air.
-- **When he turns, the hand has to walk.** Hand and rim stay together, the shoulder goes with the body. Beyond about 20 degrees the straight way from one to the other leads through his belly: move the hand along the rim. `arms.py` works out how far.
-- **His left elbow hangs.** At rest the forearm lies low, so the shoulder does not look like a handle. It rises by itself where a movement needs the room (`HANG` in `arms.py`).
-- **Lean with care.** The soup reaches the lip at a lean of about 11 degrees even without waves. The clips stay below 8.
-- **Do not scale controls** other than `CTRL_body` along its height.
+To pose him by hand:
 
-## Clips
+1. Choose the action *Pose by hand, in the bath* or *Pose by hand, on the table*.
+2. Set the property `controls` of the skeleton to 1 (Object properties, Custom Properties).
+3. Move the handles in the bone collection *Controls*.
 
-Eighteen actions, 24 frames per second, 99.5 seconds together. Each begins and ends in the same pose, so any clip can follow any other.
+| Handle | |
+|---|---|
+| `ctl_hand` | Places a hand; the arm follows |
+| `ctl_elbow` | Where the elbow points |
+| `ctl_foot` | Places a foot |
+| `ctl_look` | Turn it: where he looks |
+| `ctl_lids` | Opens and closes the lids |
+| `ctl_stalk` | Turn it: bends the stalk with the ladle |
 
-| Clip | Frames | |
-|---|---|---|
-| Soak | 192, loops | Breathes, notices you |
-| Sink | 96 | Down to the lids |
-| Startle | 72 | Out of the soup and back |
-| MakeRoom | 168 | Walks the bowl to the side, from edge to edge |
-| Closer | 156 | Comes forward the same way |
-| Hop | 108 | Both edges at once |
-| Greet | 96 | One hand |
-| Dip | 132 | Tests the water with a finger |
-| Rock | 156 | Rocks himself towards sleep |
-| TurnAway | 144 | Turns his back, for a while |
-| Serve | 120 | Offers the bean |
-| LostBean | 120 | Loses it, catches it, tosses it back |
-| Wonder | 132 | Something moved in the soup. It was him |
-| Nap | 192 | Nods off, wakes up, denies it |
-| Stretch | 120 | One arm up, and a yawn |
-| Groove | 120 | Rocks the bowl to music nobody else hears |
-| Cheer | 96 | One hand and the ladle up, then notices you |
-| Sulk | 168 | Turns his bowl away, lets everything hang, looks over his shoulder |
+Body, stalk and fingers can also be turned directly. The handles do not stop at the limits below: a pose set by hand can go further than his body should.
 
-## The strings of the pose lab
+## How the limbs move
 
-The playground poses him with 27 strings. They are not a second rig: each string is one control of this one, moved through its range in Blender in a few steps, and the way of every bone was written down (`strings.py`). The page plays these ways back one after the other. The five movements of the body share the room between him and the rim, so more of one leaves less for the others. `strings_check.py` pulled every string to both ends, mixed the fourteen that move bowl, body and hands 3,600 times at random, and measured arms against bowl and body with the same limits as the clips. There are no morph targets; faces are made by lids, eyeballs and four bones in the lips.
+The limbs were the hardest part, because a bulb has neither shoulders nor hips. They were built again from nothing for this version. In earlier ones the arms looked put on, could turn backwards, and the legs stood under him like the feet of a table.
+
+- **One surface.** Belly, shoulder, arm, hand, leg, foot and toes are one closed mesh of quads. The limbs are drawn out of the bulb, and the weights fade over a wide area, so a shoulder is a swelling and never a joint you can see.
+- **The shoulder slides.** Its joint moves on the surface of the bulb: up with a raised arm, to the front when a hand goes to the belly. Two helpers, `delt` and `delt2`, take a third and two thirds of the swing, so the skin turns like a root and not like a ball in a socket.
+- **The elbow is a curve.** `bend1`, `bend` and `bend2` lie on an arc between the upper arm and the forearm. The arm keeps its thickness when it folds.
+- **Poses are mixed the way an arm feels them**: raise, side, bend and roll, wrist. They are never mixed as points in space. So the way between two poses is one that an arm can go.
+- **Limits come from his body.** How far an arm goes up, back and across, how far the elbow bends and the forearm turns was measured on the shape: before the belly folds, before the forearm meets the body. Every limit is soft; a movement runs into it slowly.
+- **What touches gives way in the right order.** When an arm meets the belly or the bowl, the elbow goes aside first and the hand stays where it was going.
+- **Hands on the rim** lie on the clay with the palm. When he leans, they slide along it. When the bowl moves, they move with it. Each finger stops by itself where it meets the wall.
+- **The stalk goes round him.** When the ladle works between him and the wall, the bends of the stalk are solved again until it lies beside the cheek and the ladle is where it was.
+- **What swims makes room.** Tofu, leek and seaweed are pushed by his belly, his arms, the ladle, the bean and by each other, and slip along the wall. Their whole way is drawn smooth and pushed clear in turns until it is both, so a piece begins to move before something arrives, as if the water pushed it. A piece that has no way out goes under the arm and comes up again behind it. The seaweed is thin: where it has to, it slides below the others.
+- **Feet roll over the joint of the toes.** The toes stay on the ground while the heel comes up.
+
+`scripts/anim/check.py` measures every clip against these limits, see [technical notes](TECHNICAL.md#checks).
+
+## Moves
+
+70 clips at 24 frames a second, 8,696 frames, six minutes. 68 are in the library; `HopOut` and `HopIn` join them.
+
+| | |
+|---|---|
+| Every day (7) | Soak, LookAround, Poke, Itch, Relax, SettleIn, Stand |
+| Sleep (7) | Drowsy, Yawn, FallAsleep, Sleep, SleepTalk, WakeUp, MorningStretch |
+| Feelings (11) | Happy, Excited, Surprised, Shy, Sad, Confused, Worried, Relieved, Satisfied, Laugh, Grumpy |
+| On the move (10) | JumpOut, DiveIn, Stroll, Hop, BigJump, ChaseSpoon, BathSpin, PeekIn, RockBowl, Row |
+| Balance (5) | OneLeg, Tiptoe, Trip, TipOver, FallBack |
+| Hands (8) | Greet, Point, ComeHere, Applause, Peekaboo, Count, ThumbUp, Whisper |
+| Cooking (5) | Stir, Serve, Smell, Taste, Season |
+| Ingredients (5) | PickBean, CatchBean, DropBean, TossBean, Nibble |
+| Playful (6) | Dance, Celebrate, Sneeze, Splash, Bubbles, Drizzle |
+| Presentation (4) | HeroPose, Turntable, Bow, Goodbye |

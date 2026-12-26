@@ -2,116 +2,116 @@
 
 ## How he is made
 
-There is no hand-made file at the start. Scripts write the sculpt, the rig, the clips and the materials into a `.blend` that you can open and edit.
+There is no hand-made file at the start. Scripts write the shape, the surfaces, the skeleton and the moves into a `.blend` that you can open and edit.
 
-| Script in `scripts/build/` | Role |
+| Script | Role |
 |---|---|
-| `skin.py` | One continuous mesh of quads for bulb, stalk, eyelids, mouth, arms and hands. Arms and bulb are one smooth form, blended before the mesh is laid over it, so there is no seam to hide |
-| `props.py` | Bowl, soup, ladle, cord, bean, pod, tofu, leek, seaweed |
-| `rig.py`, `pose.py`, `grip.py` | Bones, weights, controls, poses. `grip.py` closes a hand on the rim until palm and finger pads touch |
-| `roll.py` | How a bowl without feet moves: tilted on the edge of its ring, turning, never sliding |
-| `slosh.py` | The soup |
-| `clips.py`, `curves.py`, `arms.py`, `anim.py` | The keys of the clips, the springs that answer them, the way of the hands along the rim, and the actions in Blender |
-| `uv.py`, `textures.py`, `lookdev.py` | Layout, maps, materials, light, cameras |
-| `export.py`, `glb.mjs`, `glb_release.mjs` | Models for the site and for download |
-| `strings.py` | What each control of the rig does to the skeleton, for the pose lab |
-| `box.py` | His box: board, print, tray, and whether he fits |
-| `plates.py`, `making.py`, `breakdown.py`, `playblast.py` | Pictures, pictures of how he is made, films |
-| `trace.py` | Heights of body, hand, ladle and bean through one clip, from the exported model |
+| `scripts/build/form.py`, `fields.py` | The shape as distances: bulb, stalk, arms, hands, feet, bowl, ladle. Everything else measures against it |
+| `scripts/build/cage.py` | One continuous mesh of quads laid over that shape, with loops round eyes, mouth, shoulders and fingers |
+| `scripts/build/parts.py`, `bowls.py` | Ladle, bean, food, eyes; the drawings of the eight bowls |
+| `scripts/build/paint.py`, `maps.py` | Where the red ran, and the colour, relief and gloss of every surface |
+| `scripts/build/model.py`, `look.py` | The Blender scene: meshes, materials, light |
+| `scripts/anim/rig.py` | Joints and weights |
+| `scripts/anim/puppet.py`, `clips.py` | The solver that moves him, and the 70 moves in words he understands: *look there, rim, wave, yawn* |
+| `scripts/anim/bake.py`, `check.py` | Every frame of every move, and the check of all of them |
+| `scripts/build/export.py`, `pack.mjs` | Models, maps and moves for the page and for download |
+| `scripts/build/actions.py`, `reopen.py` | The Blender file that people take away; opens the GLB again and compares |
+| `scripts/build/plates.py`, `sheet.mjs`, `thumbs.mjs`, `zips.py` | Pictures, character sheet, parcels |
+
+The solver is plain Python with numpy and knows nothing about Blender. Blender, the page and the checks all read the same frames, so there is only one truth about a pose.
 
 ### Build him yourself
 
-You need Blender 5.3, Node.js 22 or newer and a Bash shell (Git Bash on Windows). This was built on Windows 11 with an AMD card. Other systems have not been tried.
+You need Blender 5.3, Node.js 22 or newer, Python 3.14 and a Bash shell (Git Bash on Windows). This was built on Windows 11 with an AMD card. Other systems have not been tried.
 
 ```bash
-export BLENDER=/path/to/blender     # add MISO_CPU=1 to work without a graphics card
+export BLENDER=/path/to/blender     # add CPU=1 to work without a graphics card
 cd site && npm ci --ignore-scripts && cd ..
-sh scripts/build/toy.sh build check export
-sh scripts/build/toy.sh strings box
-sh scripts/build/toy.sh plates film      # the slow part
+sh scripts/build/miso.sh                 # surfaces, body, moves, files for the page
+cd site && npm run dev              # leave it running: the little films are taken from the page
+sh scripts/build/renew.sh                # films, pictures, parcels
 ```
-
-## Soup
-
-The soup fills a ring between a round body and a round bowl. In such a ring it can only swing in certain shapes, each with its own speed. The six slowest are kept, each a damped pendulum with two directions. The bowl's acceleration and tilt push them, and so does a finger. What this gives:
-
-- **The amount stays the same.** The waves add up to zero over the surface, and the level rises by exactly what the body pushes aside when he sinks.
-- **The same result at any frame rate.** It always moves in steps of a 120th of a second, however many pictures the screen shows, and a long pause is not made up for.
-- **One soup in two places.** Blender bakes the clips with `slosh.py`, the site calculates live with `slosh.ts`. A test holds both to the same recorded values.
-- **Tofu, leek and seaweed** float on the surface, drift, tilt with it, and keep away from skin and wall.
-
-It is an approximation. It cannot break, splash or foam. The drops in the clips are animated by hand on ballistic paths.
 
 ## Checks
 
-| Check | What it measures |
-|---|---|
-| `cage_check.py` | No defective edge, no thin quad, blunt fingertips |
-| `clip_check.py` | Every frame of every clip on the finished meshes: hands in the rim at most .0065 (1.2 mm on a toy of 18.1 cm), nothing through the wall of the bowl, soup below the lip, floating pieces outside skin and wall, bean in its ladle, joints without jumps |
-| `glb_arms.py`, `glb_pieces.py` | The same for arms, hands and what floats in the soup, in the exported model, without Blender |
-| `roll_check.py` | The ring stays on the floor or is clearly in the air, and it does not slide |
-| `slosh_check.py` | The soup against formulas and against the copy on the site |
-| `strings_check.py` | The pose lab: every string at both ends, and 3,600 random mixtures of the fourteen that move bowl, body and hands; arms against bowl and body |
-| `contact_check.py`, `lid_check.py` | Grips, and eyeballs behind their lids |
-| `glb.mjs` | Every joint of the exported model against Blender, and the Khronos validator |
+`scripts/anim/check.py` walks through every frame of every move on the finished body. One unit is 18.1 cm. No limit has been loosened to let a move pass: a move that failed was changed.
 
-Worst values in the exported model over all 2,388 frames, in units of the scene (1 = 18.1 cm):
-
-| | Measured | Limit |
+| What | Limit | Worst found |
 |---|---|---|
-| Hand or forearm in the rim | .0059 (1.1 mm), `Rock`, `Sink` and `Sulk` | .0065 |
-| Floating piece in his skin | .0024 (0.4 mm), `Serve` frame 83 | .0045 |
-| Floating piece in the wall | none touches it, nearest `Startle` frame 57 | .0015 |
-| Joint of the site's compressed model against Blender | .00047 (0.09 mm), `Wonder` frame 44 | .0005 |
-| Arm in the rim, poses of the pose lab | .0059 (1.1 mm) | .0065 |
-| Khronos validator, both models | no errors, no warnings | none |
+| Hand, arm or belly in the wall of the bowl | 1.2 mm | 1.1 mm, Worried |
+| Hand or arm in his own body | 1.1 mm | 0.8 mm, DropBean |
+| Foot in the bottom of the bowl or in the table | 0.7 mm | 0.4 mm, DiveIn |
+| Belly or hand in the table | 1.4 mm | 0.1 mm, Trip |
+| A standing foot moves over the table, from frame to frame | 0.5 mm | 0.4 mm, FallBack |
+| A hand misses what it reaches for | 1.1 mm | 0.0 mm |
+| The ladle misses its place | 2.2 mm | 1.3 mm, Stir |
+| Ladle, neck and cup, in the bowl | 0.7 mm | 0.1 mm, Stir |
+| Ladle, neck and cup, in his body | 1.1 mm | 0.6 mm, HopOut |
+| Stalk in the bowl | 0.7 mm | 0.0 mm |
+| Stalk in his body | 1.1 mm | 0.2 mm, Serve |
+| Tofu, leek or seaweed in the wall of the bowl | 0.7 mm | 0.0 mm |
+| Tofu, leek or seaweed in an arm | 0.7 mm | 0.2 mm, Applause |
+| Tofu, leek or seaweed in his belly | 1.1 mm | 1.1 mm, Stir |
+| A piece in the broth changes its speed from one frame to the next | 3.6 mm | 3.1 mm, Serve |
+| An arm turns from one frame to the next | 46° | 29°, FallBack |
+| A hand turns from one frame to the next | 60° | 55°, Hop |
+| An arm changes its speed from one frame to the next | 22° | 22°, Shy |
+| The eyes turn aside | 23° | 23°, Tiptoe |
+| An arm is longer than at rest | 4 % | 4 %, Nibble |
+| A leg is longer than at rest | 65 % | 61 %, PeekIn |
+| Start and end differ from the place they have to meet | 0.3 mm | 0.1 mm, FallAsleep |
+
+A second check, `scripts/anim/touch.py`, does in Blender what the first cannot do with plain shapes. It lays the real skin on every frame and measures it against the real meshes of eyes, lids, ladle, bean, bowl, belly, legs, the other arm and the pieces in the broth; the ladle and the pieces also against the bowl and his body, and every piece against the bean, the ladle and the other pieces. The skin may give 1 mm on hard things and half of that on the face; nothing may go into an eye. No move has a finding.
+
+The first check also compares the beginning and the end of each move, joints and swimming pieces, with the place it has to meet, and the page compares again (`web/tests/moves.test.ts`): each joint within .0005 of the solver, each end within one millimetre, and nothing faster than a fall from his own height.
+
+What the numbers do not see, eyes have to. Every move was also looked at as a row of pictures from two sides.
 
 ## Models
 
 | File | Triangles | Size | Notes |
 |---|---|---|---|
-| `miso_01.glb` | 80,580 | 8.1 MB | For any program: plain glTF 2.0, no extensions, PNG colours of Red miso, 17 cm tall at rest |
-| `miso.glb` (site) | 80,580 | 3.1 MB | Meshopt compression, no pictures inside |
-| `miso_01_box.glb` | 4,180 | 1.3 MB | The box alone, without him, no extensions |
+| `miso-01.glb` | 101,868 with the bowl and its broth | 20.0 MB | For any program: glTF 2.0, textures inside, 96 joints, 70 animations, real size. One extension, which a program may ignore (`KHR_materials_clearcoat`) |
+| `miso.glb` (page) | 85,220 | 750 KB | Meshopt compression, no pictures inside |
+| One bowl (page) | 16,576 | 93 KB, maps apart | Fetched when it is chosen |
+| 70 moves (page) | | 2.0 MB | One small file each, fetched when needed |
 
-The two of him have 75 bones and all eighteen clips, and no morph targets. The maps of the site are separate WebP files, in two sizes.
-
-**Not in the models:** light under the skin, the glaze that turns lighter where it is thin, the live soup, the controls, the studio. In other programs the soup moves as it was baked into the clips, and he looks harder than he does here.
-
-**Why no KTX2:** the maps hold distances and shares, not pictures. Block compression damages both, and all of them together take 0.6 MB.
+**Not in the models:** the light under the skin, the live broth, drops, steam, the controls. In other programs the broth is a still surface and he looks harder than he does here.
 
 ## Website
 
-Astro builds four static pages. TypeScript and three.js do the rest; there is no framework in the browser.
+Astro builds three static pages. TypeScript, three.js, GSAP and Tailwind CSS do the rest; there is no framework in the browser.
 
-- **The first page loads no 3D.** What moves there are animated AVIF pictures with a clear ground, filmed from the playground frame by frame (`tools/moves.mjs`, `tools/stills.mjs`, `tools/sheets.mjs`). They are fetched when they come into sight or under a finger. Where a browser cannot show them, still pictures stand in. This includes visitors who asked for reduced motion or for less data.
-- **The playground** (`src/playground`, `src/stage`) loads model and maps after the page has been painted and shows how far it is. A **state machine** decides what he does next: [STATES.md](STATES.md). Clips play in one `AnimationMixer`; an interrupted clip is faded, a finished one leaves no weight behind.
-- **The pose lab** does not use the mixer. It plays the recorded ways of 27 strings (`src/stage/strings.ts`), see [RIG.md](RIG.md#the-strings-of-the-pose-lab). A unit test compares it with the Python version that was measured against the bowl.
-- **Colours by mixing.** The maps say how much of each colour lies where. A bath is a list of colours in `editions.json`, which Blender reads too. Materials, lamps and inspection views change numbers in the same shader and can be left without a trace; a test compares the pictures before and after.
-- **Soft skin without subsurface scattering.** Light wraps a little past the edge of the shadow, most of it in red.
-- **Contact shadows** come from eight invisible balls that follow the skeleton.
-- **It rests.** Nothing is drawn while the tab is hidden or while he holds still.
-- **It fails quietly.** Without WebGL 2, without scripts, after a broken download or a lost graphics context, the playground says what happened and shows a picture. The other pages do not need any of it.
-- **Numbers on the pages** come from the files: `tools/facts.mjs` counts in the model at every build, `box.py` measures the box, and unit tests compare them again.
-
-Addresses for testing: `playground/?light` (the version for phones), `?debug`, `?act=hop`, `?bath=edamame`, `#pose`, `#dress`, `#inspect`.
+- **First words, then him.** The page is complete without 3D: every part has a still picture of him, taken from the same camera. The live figure is loaded after the page has been painted and takes the place of the still one.
+- **One figure, one canvas.** The canvas is fixed behind the words. Each part of the page has a place for him, a camera, a light and something to do (`web/src/page/acts.ts`).
+- **Own move files.** `pack.mjs` writes each move as differences between frames, in whole numbers, compressed. `web/src/toy/moves.ts` unpacks it in the browser, and `player.ts` decides what comes next: [STATES.md](STATES.md).
+- **Broth.** A net of 56 by 56 heights moved by the wave equation, 120 times a second. The wall and his body throw waves back. His belly pushes it, drops hit it, a finger draws through it, and no broth is made or lost. Splashes are a crown of drops on ballistic paths and a thin sheet that tears; each drop that falls back makes its own ring. It is an approximation: it cannot foam or spill over the rim.
+- **Skin.** Light wraps past the edge of the shadow and turns warm on the way. The red has a clear coat and becomes orange where it is thin. The ladle lets light through.
+- **Bowls.** Eight sets of maps on one shape. Changing the bowl lets the new glaze run down over the old one.
+- **It rests.** Nothing is drawn while the tab is hidden, while he is out of sight, or while he holds still. If pictures come too slowly, the resolution goes down in steps.
+- **It fails quietly.** Without WebGL 2, without scripts, after a broken download or a lost graphics context the still pictures stay, and the Studio plays its little films instead.
+- **Numbers on the pages** come from the files, and unit tests count again.
 
 ### Measured
 
-One Windows computer with a Radeon RX 9070 XT, window 1440 x 900, picture 2366 x 1479, 25 December 2026. Other programs were using the same card. Milliseconds: middle value / 95 % of all pictures are faster than this. 16.7 ms is the pace of a 60 Hz screen.
+26 December 2026, on the finished page, served by the same computer (Windows 11, 16 processor cores, Radeon RX 9070 XT, 60 pictures a second at most). Other programs were using the card and the memory at the same time. No network is in these times, and no phone was measured. WebKit for Windows is a test build without Safari's way of showing pictures and says little about Safari. `npm run preview`, then `node tools/measure.mjs chromium` measures again.
 
-| Browser | Loaded | He is there after | Between two pictures, he hops | Between two pictures, scrolling | Work for one picture |
-|---|---|---|---|---|---|
-| Chromium | 4.8 MB | 1.9 s | 16.7 / 16.8 | 16.7 / 16.8 | 1.2 / 2.5 |
-| Firefox | 4.8 MB | 4.5 s | 16.7 / 16.7 | 16.7 / 16.7 | 2.0 / 3.0 |
-| WebKit for Windows | 4.8 MB | 1.8 s | 37.0 / 45.0 | 16.0 / 30.0 | 1.0 / 2.0 |
-
-The first page needs no 3D: .5 to .8 MB at the start and 1.8 to 2.6 MB once everything has been looked at. Its largest picture stands after .1 to .3 seconds, and nothing jumps (CLS 0). The longest gap while scrolling was a single one of 150 ms in Chromium.
-
-One picture takes 35 draw calls and 161,078 triangles, shadows included. WebKit for Windows is a test build without Safari's way of showing pictures and says little about Safari. It is slower the more pixels it gets, and slower again while the card is busy: an earlier build of the page took 25 to 27 ms there with the card free. No phone was measured. The files came from the same computer, so the times do not include a network. `node scripts/tests/measure.mjs chromium` measures again.
+| | Chromium | Firefox | WebKit |
+|---|---|---|---|
+| Landing, loaded until he is live, 1440 × 900 | 3.9 MB | 3.3 MB | 3.4 MB |
+| Landing, loaded when it was read to the end | 6.1 MB | 6.1 MB | 6.2 MB |
+| First words, ms | 292 | 315 | 113 |
+| Largest thing on the first screen, ms | 292 | 315 | 252 |
+| He is live, ms | 1055 | 3718 | 1441 |
+| Movement of the layout (CLS) | 0.0015 | 0 | 0 |
+| Time between two pictures while scrolling, ms, middle / 95 % | 16.7 / 16.8 | 16.7 / 16.7 | 30 / 42 |
+| The same at 390 × 844, three points per pixel | 16.7 / 16.7 | 16.7 / 16.7 | 44 / 65 |
+| The same in the Studio during a jump | 16.7 / 16.8 | 16.7 / 16.7 | 37 / 47 |
+| Work for one picture in the Studio, ms, middle / 95 % | 1.5 / 3.8 | 2 / 3 | 1 / 2 |
+| Triangles, draw calls | 211,962, 20 | 211,962, 20 | 211,962, 20 |
 
 ### Tests
 
-`npm run test:unit` checks soup, strings, shadows, states and the numbers on the pages. `npm run build && npm run test:e2e` runs 35 scenarios in a browser. `SOFT=1` draws on the processor, for computers without a graphics card.
+`npm run test:unit` runs 229 tests: the 70 moves against the solver, the player from any move into any other, broth, files and numbers. `npm run build && npm run test:e2e` runs 52 scenarios in a browser. `SOFT=1` draws on the processor, for computers without a graphics card.
 
-25 December 2026, on the finished page: Chromium and Firefox 34 of 34 each, WebKit 33 of 33, Playwright's simulated iPhone and simulated Android phone 30 of 30 each. The rest is left out on purpose: touch on a computer, mouse and keyboard on a phone, a window enlarged four times on a phone. A simulated phone is a small window with touch on this computer, not a phone. 34 of 34 unit tests.
+26 December 2026, on the finished page: Chromium and Firefox 52 of 52 each, WebKit 51 of 51, Playwright's simulated Android phone and simulated iPhone 40 of 40 each. The rest is left out on purpose: the way of the Tab key through the links in WebKit, mouse, keyboard and wide screens on a phone. A simulated phone is a small window with touch on this computer, not a phone. 229 of 229 unit tests.

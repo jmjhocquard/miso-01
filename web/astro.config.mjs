@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config'
+import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   site: 'https://jmjhocquard.github.io',
@@ -6,5 +7,7 @@ export default defineConfig({
   trailingSlash: 'always',
   devToolbar: { enabled: false },
   build: { inlineStylesheets: 'auto', assets: 'a' },
-  vite: { build: { target: 'es2022', chunkSizeWarningLimit: 900 } },
+  // addresses of earlier versions
+  redirects: { '/playground': '/miso-01/studio/', '/process': '/miso-01/' },
+  vite: { plugins: [tailwindcss()], build: { target: 'es2022', chunkSizeWarningLimit: 900 } },
 })

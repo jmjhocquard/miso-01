@@ -1,155 +1,222 @@
-import { readFileSync } from 'node:fs'
-import { expect, test, type Page } from '@playwright/test'
-import { CLIPS } from '../src/data/clips'
-import { at, open, pictures } from './helpers'
+import { expect, test } from '@playwright/test'
+import { at, fits, him, live, open, rested, until } from './helpers'
 
-const EDITIONS = Object.entries(JSON.parse(readFileSync('src/data/editions.json', 'utf8')) as Record<string, { ground: string }>).map(([id, e]) => ({ id, ground: e.ground }))
-const wide = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
-/** Down the whole page in steps, so that everything that waits for its turn gets it. */
-async function down(page: Page) {
-  const high = await page.evaluate(() => document.documentElement.scrollHeight)
-  for (let y = 0; y < high; y += 700) {
-    await page.evaluate((to) => scrollTo({ top: to, behavior: 'instant' }), y)
-    await page.waitForTimeout(60)
+test('1. four pages open without a complaint', async ({ page }) => {
+  for (const [path, title] of [['', /^MISO/], ['studio/', /Studio/], ['credits/', /Take MISO away/]] as const) {
+    const problems = await open(page, path)
+    await expect(page).toHaveTitle(title)
+    await expect(page.locator('h1')).toHaveCount(1)
+    expect((await page.locator('meta[name=description]').getAttribute('content'))!.length).toBeGreaterThan(50)
+    if (path !== 'credits/') await live(page)
+    await page.waitForTimeout(600)
+    expect(problems, path).toEqual([])
   }
-}
-const src = (page: Page, q: string) => page.locator(q).evaluate((i: HTMLImageElement) => i.currentSrc)
-
-test('1. the first page arrives without a complaint and without the model', async ({ page }) => {
-  const asked: string[] = []
-  page.on('request', (r) => asked.push(r.url()))
+  const r = await page.goto('./no-such-bowl/')
+  expect(r!.status()).toBe(404)
+  await expect(page.locator('h1')).toHaveText('Nothing in this bowl')
+})
+test('2. he comes to life where his picture was, and greets', async ({ page }) => {
+  await open(page)
+  const picture = page.locator('#top .stand-in')
+  await expect(picture).toBeVisible()
+  await live(page)
+  await expect(picture).toBeHidden()
+  await until(page, "p.now.move.name === 'Greet'")
+  await until(page, "p.now.move.name === 'Soak'")
+})
+test('3. reading from top to bottom: every part shows him or its own pictures', async ({ page }) => {
   const problems = await open(page)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Please do\s*not stir/)
-  await pictures(page, '#him img')
-  await down(page)
-  await pictures(page, 'main img')
-  expect(await wide(page)).toBeLessThanOrEqual(0)
-  expect(asked.filter((u) => /\.glb|strings\.json|three|playground\//.test(u))).toEqual([])
-  expect(asked.filter((u) => new URL(u).origin !== new URL(page.url()).origin && !u.startsWith('blob:') && !u.startsWith('data:'))).toEqual([])
+  await live(page)
+  const ids = await page.locator('main > section, main .step').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.act ?? e.id))
+  expect(ids).toEqual(['top', 'who', 'moods', 'story', 'shelf', 'barrel', 'bean', 'soup', 'bowl', 'pantry', 'moves', 'bowls', 'matter', 'yours', 'take', 'end'])
+  for (const act of ['who', 'moods', 'shelf', 'barrel', 'bean', 'soup', 'bowls', 'yours', 'end']) {
+    await at(page, `[data-act=${act}] .spot`, 'center')
+    const ground = await page.locator(`[data-act=${act}]`).evaluate((e) => getComputedStyle(e).getPropertyValue('--ground').trim())
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector('#room')!).getPropertyValue('--room').trim())).toBe(ground)
+    await rested(page)
+    // he stands in the place that the words leave free
+    const off = await page.evaluate((a) => {
+      const r = document.querySelector(`[data-act=${a}] .spot`)!.getBoundingClientRect()
+      const p = { x: 0, y: 0 }
+      ;(window as any).miso.place('chest', p)
+      return { x: Math.abs(p.x - (r.left + r.width / 2)) / innerWidth, y: Math.abs(p.y - (r.top + r.height / 2)) / innerHeight }
+    }, act)
+    expect(off.x, act).toBeLessThan(0.3)
+    expect(off.y, act).toBeLessThan(0.3)
+  }
+  for (const q of ['#bowl img', '#matter img']) { await at(page, q); await expect.poll(() => page.locator(q).first().evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 50)).toBe(true) }
   expect(problems).toEqual([])
 })
-test('2. stirred, he jumps up and sinks back; ten times do not confuse him', async ({ page, browserName }) => {
+test('4. eleven moods: a word, and he feels it', async ({ page }) => {
   await open(page)
-  await pictures(page, '#him img')
-  const stir = page.locator('#stir')
-  for (let i = 0; i < 10; i++) await stir.click({ delay: 5 })
-  await expect(stir).toHaveText('He is counting')
-  // the clip, or the picture of his fright where the browser has no AVIF
-  await expect.poll(() => src(page, '#him img')).toMatch(browserName === 'webkit' ? /^blob:|still\/stirred/ : /^blob:/)
-  await page.waitForTimeout(3600)
-  await pictures(page, '#him img')
-  await expect(page.locator('#him img')).toBeVisible()
-  await expect.poll(() => src(page, '#him img')).not.toContain('stirred')
-})
-test('3. every verb shows its movement and its line', async ({ page, browserName }) => {
-  await open(page)
-  await at(page, '#acts')
-  const verbs = page.locator('[data-act]')
-  await expect(verbs).toHaveCount(CLIPS.length)
-  for (const c of [CLIPS[1], CLIPS[13], CLIPS[17]]) {
-    await page.locator(`[data-act=${c.id}]`).click()
-    await expect(page.locator('#line')).toHaveText(c.line)
-    await expect(page.locator(`[data-act=${c.id}]`)).toHaveAttribute('aria-current', 'true')
-    await expect(page.locator('[data-act][aria-current]')).toHaveCount(1)
-    // WebKit for Windows cannot open AVIF: there the still picture has to appear
-    await expect.poll(() => src(page, '#actor img')).toMatch(browserName === 'webkit' ? /^blob:|act-/ : /^blob:/)
-    await pictures(page, '#actor img')
+  await live(page)
+  await at(page, '#moods', 'center')
+  await until(page, "p.now.move.name === 'Happy'")
+  const words = page.locator('[data-mood]')
+  await expect(words).toHaveCount(11)
+  for (const i of [2, 5, 10]) {
+    const b = words.nth(i)
+    await b.click()
+    await until(page, `p.now.move.name === '${await b.getAttribute('data-mood')}'`)
+    await expect(b).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('[data-mood][aria-pressed=true]')).toHaveCount(1)
+    await expect(page.locator('#said')).toHaveText((await b.getAttribute('data-line'))!)
   }
 })
-test('4. the baths change ground, figure and words together', async ({ page }) => {
+test('5. fingers in the soup: the broth, his belly and all seven finds', async ({ page }) => {
   await open(page)
-  await at(page, '#baths')
-  for (const e of EDITIONS) {
-    await page.locator(`input[name=bath][value=${e.id}]`).check({ force: true })
-    await expect(page.locator(`[data-tub=${e.id}]`).first()).toHaveClass(/on/)
-    expect((await page.locator('#baths').evaluate((x) => x.style.getPropertyValue('--bg'))).toLowerCase()).toBe(e.ground.toLowerCase())
-  }
+  await live(page)
+  await at(page, '#soup .spot', 'center')
+  await rested(page)
+  await until(page, "p.now.move.name === 'Soak'")
+  await page.waitForTimeout(300)
+  const belly = await page.evaluate(() => { const p = { x: 0, y: 0 }; (window as any).miso.place('face', p); return p })
+  await page.mouse.click(belly.x, belly.y)
+  await until(page, "['Laugh', 'Satisfied', 'Shy'].includes(p.now.move.name)")
+  await expect(page.locator('[data-find=belly]')).toHaveClass(/found/)
+  for (const f of ['soup', 'eye', 'hand', 'ladle', 'bean']) { await page.locator(`[data-find=${f}]`).click(); await expect(page.locator(`[data-find=${f}]`)).toHaveClass(/found/) }
+  expect((await him(page)).stir).toBeGreaterThan(0)
+  await page.locator('[data-find=bowl]').click()
+  await until(page, "p.now.move.name === 'Celebrate' || p.now.move.name === 'HopOut'")
+  await expect(page.locator('#soup .lead')).toContainText('All seven')
 })
-test('5. held still, nothing on the first page moves by itself', async ({ page }) => {
+test('6. eight baths, each with its name, its broth and its room', async ({ page }) => {
   await open(page)
-  await at(page, '#acts')
-  await page.locator('#still').evaluate((e) => (e as HTMLElement).click())
-  await expect(page.locator('#still')).toHaveAttribute('aria-pressed', 'true')
-  await page.locator('[data-act=hop]').click()
-  await expect.poll(() => src(page, '#actor img')).toContain('act-hop')
+  await live(page)
+  await at(page, '#bowls', 'center')
+  const picks = page.locator('[data-bowl]')
+  await expect(picks).toHaveCount(8)
+  for (let i = 1; i < 8; i++) {
+    const b = picks.nth(i)
+    await b.click()
+    await expect(b).toHaveAttribute('aria-checked', 'true')
+    await expect(page.locator('#bowls .names')).toContainText((await b.innerText()).trim())
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector('#room')!).getPropertyValue('--room').trim())).toBe(await b.getAttribute('data-ground'))
+  }
+  await picks.nth(7).press('ArrowRight')
+  await expect(picks.nth(0)).toBeFocused()
+  await expect(picks.nth(0)).toHaveAttribute('aria-checked', 'true')
+})
+test('7. fast, backwards, resized, turned: he is always where he belongs', async ({ page }) => {
+  const problems = await open(page)
+  await live(page)
+  const size = page.viewportSize()!
+  for (const to of [4000, 9000, 1200, 12000, 0, 6000, 200]) { await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), to); await page.waitForTimeout(90) }
+  await page.setViewportSize({ width: size.height, height: size.width })
+  await page.waitForTimeout(300)
+  await page.setViewportSize({ width: 1000, height: 640 })
+  await page.waitForTimeout(300)
+  await page.setViewportSize(size)
+  await page.waitForTimeout(300)
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+  await rested(page)
+  const [r, p] = await page.evaluate(() => { const r = document.querySelector('#top .spot')!.getBoundingClientRect(), p = { x: 0, y: 0 }; (window as any).miso.place('chest', p); return [r.toJSON() as DOMRect, p] as const })
+  expect(p.x).toBeGreaterThan(r.left)
+  expect(p.x).toBeLessThan(r.right)
+  const c = await page.evaluate(() => { const c = document.querySelector('canvas')!; return Math.abs(c.width / c.height - c.clientWidth / c.clientHeight) })
+  expect(c).toBeLessThan(0.02)
+  expect(problems).toEqual([])
+})
+test('8. he can be asked to hold still, and remembers it', async ({ page }) => {
+  await open(page)
+  await live(page)
+  await page.locator('#hold').click()
+  await expect(page.locator('#hold')).toHaveAttribute('aria-pressed', 'true')
   await page.waitForTimeout(1500)
-  for (const [q, name] of [['#actor img', 'act-hop'], ['#him img', 'still/hero'], ['#walker img', 'still/walk']]) expect(await src(page, q), q).toContain(name)
-  // stirred all the same, he is frightened as a picture and calms down again
-  await page.locator('#stir').evaluate((e) => (e as HTMLElement).click())
-  await expect.poll(() => src(page, '#him img')).toContain('still/stirred')
-  await expect.poll(() => src(page, '#him img')).toContain('still/hero')
+  const a = await him(page)
+  await page.waitForTimeout(1200)
+  expect((await him(page)).time).toBe(a.time)
+  await page.reload()
+  await live(page)
+  await expect(page.locator('#hold')).toHaveAttribute('aria-pressed', 'true')
+  await page.locator('#hold').click()
+  await until(page, '!p.paused && p.time > 0.2')
 })
-test('6. the making has twelve chapters, all pictures come, nothing sticks out', async ({ page }) => {
-  const problems = await open(page, 'process/')
-  await expect(page.locator('.chapter')).toHaveCount(12)
-  for (const a of await page.locator('.index a').all()) expect(await page.locator((await a.getAttribute('href'))!).count()).toBe(1)
-  await down(page)
-  await pictures(page, 'main img')
-  expect(await wide(page)).toBeLessThanOrEqual(0)
-  // a picture opens when its upper edge is in the window, however tall it is
-  for (const p of await page.locator('.plate:not(.bare)').all()) {
-    await p.evaluate((e) => scrollBy({ top: e.getBoundingClientRect().top - innerHeight * 0.7, behavior: 'instant' }))
-    await expect(p).toHaveClass(/open/)
-  }
-  expect(problems).toEqual([])
-})
-test('7. layers and comparisons follow the hand and the keyboard', async ({ page, isMobile }) => {
-  await open(page, 'process/')
-  for (const id of ['clay', 'cage', 'weights', 'bones', 'finished']) {
-    await page.locator(`input[name=layer][value=${id}]`).check({ force: true })
-    await expect(page.locator(`.layer[data-layer=${id}]`)).toHaveClass(/on/)
-    await expect(page.locator('.layer.on')).toHaveCount(1)
-  }
-  const c = page.locator('.compare').first()
-  await c.scrollIntoViewIfNeeded()
-  const cut = () => c.evaluate((e) => parseFloat(e.style.getPropertyValue('--cut')))
-  if (!isMobile) {
-    await c.locator('input').focus()
-    const a = await cut()
-    for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight')
-    expect(await cut()).toBe(a + 5)
-  }
-  await c.locator('input').fill('80')
-  expect(await cut()).toBe(80)
-})
-test('8. the credits name every tool with a link, and the licences are there', async ({ page, request }) => {
-  const problems = await open(page, 'credits/')
-  await expect(page.locator('.credits tbody tr')).toHaveCount(12)
-  for (const a of await page.locator('.credits tbody a').all()) expect(await a.getAttribute('href')).toMatch(/^https:/)
-  const text = await (await request.get(new URL('../licences.txt', page.url()).href)).text()
-  for (const w of ['three 0.', 'Bagel Fat Project Authors', 'Bricolage Grotesque Project Authors', 'SIL OPEN FONT LICENSE', 'Arseny Kapoulkine']) expect(text.toLowerCase()).toContain(w.toLowerCase())
-  expect(await wide(page)).toBeLessThanOrEqual(0)
-  expect(problems).toEqual([])
-})
-test('9. from page to page and back', async ({ page, isMobile }) => {
+test('9. the menu of a small screen opens, keeps the focus and closes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
   await open(page)
-  const go = async (name: string) => {
-    if (isMobile) {
-      await page.locator('#menu-button').tap()
-      await expect(page.locator('#menu-button')).toHaveAttribute('aria-expanded', 'true')
-    }
-    await page.locator('#menu').getByRole('link', { name }).click()
-  }
-  await go('Process')
-  await expect(page).toHaveURL(/\/process\/$/)
-  await expect(page.locator('#menu a[aria-current=page]')).toHaveText('Process')
-  await go('Credits')
-  await expect(page).toHaveURL(/\/credits\/$/)
-  await page.goBack()
-  await expect(page).toHaveURL(/\/process\/$/)
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  const b = page.locator('#menu-button')
+  await expect(page.locator('#menu a').first()).toBeHidden()
+  await b.click()
+  await expect(b).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('#menu a').first()).toBeFocused()
+  expect(await page.locator('#main').evaluate((e) => (e as HTMLElement).inert)).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(b).toBeFocused()
+  await expect(page.locator('#menu a').first()).toBeHidden()
+  await b.click()
+  await page.locator('#menu a', { hasText: 'Studio' }).click()
+  await expect(page).toHaveURL(/studio\/$/)
 })
-test('10. all links inside the site lead somewhere', async ({ page, request }) => {
-  const seen = new Map<string, string>()
-  for (const p of ['', 'playground/', 'process/', 'credits/']) {
+test('10. every link leads somewhere', async ({ page, request }) => {
+  const seen = new Set<string>()
+  for (const p of ['', 'studio/', 'credits/']) {
     await open(page, p)
-    for (const h of await page.locator('a[href]').evaluateAll((all) => (all as HTMLAnchorElement[]).map((a) => a.href))) if (new URL(h).origin === new URL(page.url()).origin) seen.set(h, p)
+    for (const href of await page.locator('a[href]').evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href))) {
+      const u = new URL(href)
+      if (u.origin !== new URL(page.url()).origin) { expect(u.protocol).toBe('https:'); continue }
+      if (u.hash && u.pathname === new URL(page.url()).pathname) await expect(page.locator(`[id="${u.hash.slice(1)}"]`), href).toHaveCount(1)
+      seen.add(u.origin + u.pathname)
+    }
   }
-  for (const [h, from] of seen) {
-    const r = await request.get(h.split('#')[0])
-    expect(r.status(), `${h} on ${from || 'the first page'}`).toBe(200)
-    const id = new URL(h).hash.slice(1)
-    if (id && !['pose', 'dress', 'inspect'].includes(id)) expect(await r.text(), `${h} on ${from || 'the first page'}`).toContain(`id="${id}"`)
-  }
-  expect(seen.size).toBeGreaterThan(20)
+  for (const u of seen) expect((await request.get(u)).status(), u).toBe(200)
+  await open(page, 'credits/')
+  const take = await page.locator('.get a').evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href))
+  expect(take).toHaveLength(7)
+  for (const t of take) expect(t).toMatch(/^https:\/\/github\.com\/jmjhocquard\/miso-01\/releases\/download\/v4\.0\.0\/miso-01[\w-]*\.(glb|zip|png)$/)
+})
+test('11. no window is too narrow', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'sizes are set here')
+  for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [844, 390], [1024, 768], [1920, 1080]])
+    for (const p of ['', 'studio/', 'credits/']) {
+      await page.setViewportSize({ width, height })
+      await open(page, p)
+      await page.waitForTimeout(250)
+      await fits(page, `${p} at ${width}`)
+    }
+})
+test('12. without scripts there is still a page', async ({ browser, baseURL }) => {
+  const c = await browser.newContext({ javaScriptEnabled: false, baseURL })
+  const page = await c.newPage()
+  await page.goto('./')
+  await expect(page.locator('#top .stand-in')).toBeVisible()
+  await expect(page.locator('#who h2')).toBeVisible()
+  await expect(page.locator('#end .stand-in')).toHaveAttribute('src', /end\.webp/)
+  await page.goto('./studio/')
+  await expect(page.locator('h1')).toBeVisible()
+  await page.goto('./credits/')
+  await expect(page.locator('.get a').first()).toBeVisible()
+  await c.close()
+})
+test('13. without 3D the pictures stay, and the words still work', async ({ page }) => {
+  await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, k: string, ...a: unknown[]) { return /webgl/.test(k) ? null : (g as any).call(this, k, ...a) } as typeof g })
+  await page.goto('./')
+  await page.waitForTimeout(2500)
+  await expect(page.locator('html')).not.toHaveClass(/live/)
+  await expect(page.locator('#top .stand-in')).toBeVisible()
+  await at(page, '#moods')
+  await page.locator('[data-mood]').nth(1).click()
+  await expect(page.locator('[data-mood]').nth(1)).toHaveAttribute('aria-pressed', 'true')
+  await page.goto('./studio/')
+  await expect(page.locator('#wait')).toContainText('cannot come to life')
+  await page.locator('[data-move=Dance]').first().click()
+  await expect(page.locator('#name')).toHaveText('Dance')
+})
+test('14. if the graphics card gives up, the picture comes back', async ({ page }) => {
+  await open(page)
+  await live(page)
+  await page.evaluate(() => (window as any).miso.gl.getContext().getExtension('WEBGL_lose_context').loseContext())
+  await expect(page.locator('html')).not.toHaveClass(/live/)
+  await expect(page.locator('#top .stand-in')).toBeVisible()
+})
+test('15. out of sight he costs nothing', async ({ page }) => {
+  await open(page)
+  await live(page)
+  await at(page, '#moves', 'center')
+  await page.waitForFunction(() => (window as any).miso.raf === 0, null, { polling: 200, timeout: process.env.CI ? 150_000 : 15_000 })
+  const a = (await him(page)).frame
+  await page.waitForTimeout(800)
+  expect((await him(page)).frame).toBe(a)
+  await at(page, '#bowls', 'center')
+  await page.waitForFunction((f) => (window as any).miso.gl.info.render.frame > f, a)
 })

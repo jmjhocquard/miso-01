@@ -1,0 +1,30 @@
+{
+ "miso-01.glb": {
+  "bytes": 20033696,
+  "sha256": "cdba631f9ba97a07b5f381d36795bedd1f9ebe68c497f200af7d1ec5fb3c3f20"
+ },
+ "miso-01-blender.zip": {
+  "bytes": 28730826,
+  "sha256": "aa2e794ed00d62b05987c0bfcdd22fa3074d744a73672361cbbf69b28da14368"
+ },
+ "miso-01-bowls.zip": {
+  "bytes": 19444745,
+  "sha256": "78f1f4ef1dda8298593eade84674b21d47ddc50b8aca611b08714f330ce2c86f"
+ },
+ "miso-01-textures.zip": {
+  "bytes": 23303302,
+  "sha256": "51935849807c3868f1ed35c181bbf905de311e22f53c662bbb0f7f9be3702794"
+ },
+ "miso-01-wallpapers.zip": {
+  "bytes": 17159346,
+  "sha256": "00f2288e0cdb739dabf595d894b657e496ccc57982f85293c07597e2ea9fbefa"
+ },
+ "miso-01-pictures.zip": {
+  "bytes": 31005250,
+  "sha256": "9574af4016f7c7f79c0d2278528440c8506994552ed5a2d804d0f01ef5a168f9"
+ },
+ "miso-01-sheet.png": {
+  "bytes": 2958980,
+  "sha256": "8d2158a364bf8f2115741cb81e40afad32bd1252b9393d5f23d0cdca2ed97c17"
+ }
+}

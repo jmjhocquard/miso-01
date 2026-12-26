@@ -1,0 +1,12 @@
+// A picture of any page: node tools/page.mjs URL OUT.png WIDTHxHEIGHT [full]
+process.env.PLAYWRIGHT_BROWSERS_PATH ??= new URL('../../.tools/browsers', import.meta.url).pathname.slice(1)
+const { chromium } = await import('@playwright/test')
+const [url, out, size, full] = process.argv.slice(2)
+const [width, height] = size.split('x').map(Number)
+const b = await chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] })
+const p = await b.newPage({ viewport: { width, height } })
+p.on('console', (m) => { if (m.type() === 'error') console.log(m.text().slice(0, 500)) })
+await p.goto(url)
+await p.waitForTimeout(700)
+await p.screenshot({ path: out, fullPage: full === 'full' })
+await b.close()

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <path fill="var(--bulb,#F9F0DC)" d="M55 36c6 0 8 2 10 6 6 12 29 16 29 42H18c0-26 21-30 27-42 2-4 4-6 10-6Z"/>
+  <path stroke="var(--stalk,#D8442A)" stroke-width="13" stroke-linecap="round" d="M55 46C53 17 68 9 81 11c13 2 19 12 18 23"/>
+  <path fill="var(--stalk,#D8442A)" d="M48 40h15c1 5 6 8 6 15 0 5-5 5-6 1-1 4 0 6 0 8a11.500 11.500 0 1 1-17 1c1-4-1-6-2-4-2 4-6 2-5-3 1-7 8-10 9-18Z"/>
+  <path fill="var(--ladle,#C9791F)" d="M80 38h38c0 12-9 19-19 19s-19-7-19-19Z"/>
+  <ellipse cx="99" cy="35.500" rx="9.500" ry="7.500" fill="var(--bean,#F0D799)"/>
+  <circle cx="54.500" cy="73" r="5.200" fill="#2A1710"/><circle cx="78" cy="72" r="5.200" fill="#2A1710"/>
+  <path fill="var(--bowl,#1D3767)" d="M8 82h98c4 0 6 2 5 6-3 16-14 26-30 29v4c0 2-1 3-3 3H36c-2 0-3-1-3-3v-4C17 114 6 104 3 88c-1-4 1-6 5-6Z"/>
+  <path stroke="var(--line,#F2EFE4)" stroke-width="3.500" stroke-linecap="round" d="M10 90h94"/>
+</svg>

@@ -16,7 +16,7 @@ while (todo.length) {
   seen.set(name, p)
   todo.push(...Object.keys(p.dependencies ?? {}))
 }
-for (const f of ['@fontsource/bagel-fat-one', '@fontsource-variable/bricolage-grotesque']) seen.set(f, await json(path.join(MODULES, f, 'package.json')))
+for (const f of ['@fontsource/basteleur', '@fontsource-variable/figtree']) seen.set(f, await json(path.join(MODULES, f, 'package.json')))
 let out = 'This site uses the following free software and typefaces. Thank you.\n'
 for (const [name, p] of [...seen].sort(([a], [b]) => (a < b ? -1 : 1))) {
   const file = (await readdir(path.join(MODULES, name))).find((f) => /^licen[cs]e/i.test(f))

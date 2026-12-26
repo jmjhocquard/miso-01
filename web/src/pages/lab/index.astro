@@ -1,0 +1,13 @@
+---
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>lab</title><style>html,body{margin:0;height:100%;background:#F3E6CC}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}</style></head><body><canvas id="c"></canvas>
+<script>
+import { Stage } from '../../toy/stage'
+import { BONES } from '../../toy/moves'
+const q = new URLSearchParams(location.search)
+const n = (k: string, d: number) => Number(q.get(k) ?? d)
+const stage = new Stage({ canvas: document.getElementById('c') as HTMLCanvasElement, base: import.meta.env.BASE_URL.replace(/\/?$/, '/'), bowl: q.get('bowl') ?? 'ripple', broth: q.get('broth') ?? 'shinshu', light: (q.get('light') ?? 'studio') as never, still: q.has('still'),
+  shot: { turn: n('turn', 16), lift: n('lift', 9), at: [n('x', 0), n('y', 0), n('z', 0.42)], follow: n('follow', 0.7), wide: { size: n('size', 0.8), x: 0, y: 0 }, tall: { size: n('size', 0.8) * 0.6, x: 0, y: 0 } } })
+Object.assign(window, { stage, BONES })
+stage.open().then(() => { document.title = 'ready' }, (e) => { document.title = 'failed'; console.error(e) })
+</script></body></html>

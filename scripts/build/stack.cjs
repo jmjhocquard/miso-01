@@ -1,0 +1,2 @@
+// node scripts/build/stack.cjs OUT WIDTH sheet.jpg ...  puts sheets under each other so several can be read at once
+const sharp=require('sharp'); const [out,w,...f]=process.argv.slice(2); (async()=>{const b=await Promise.all(f.map(x=>sharp(x).resize({width:+w}).toBuffer({resolveWithObject:true}))); let y=0; const c=b.map(x=>{const r={input:x.data,left:0,top:y}; y+=x.info.height+6; return r}); await sharp({create:{width:+w,height:y,channels:3,background:'#fff'}}).composite(c).jpeg({quality:88}).toFile(out)})()
